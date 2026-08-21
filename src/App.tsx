@@ -14,6 +14,8 @@ import AuthPage from '@/pages/AuthPage';
 import AccountPage from '@/pages/AccountPage';
 import CheckoutPage from '@/pages/CheckoutPage';
 import OrderConfirmationPage from '@/pages/OrderConfirmationPage';
+import WishlistPage from '@/pages/WishlistPage';
+import NotFoundPage from '@/pages/NotFoundPage';
 
 export default function App() {
   useSmoothScroll();
@@ -34,6 +36,8 @@ export default function App() {
         <Route path="/account" element={<AccountPage />} />
         <Route path="/checkout" element={<CheckoutPage />} />
         <Route path="/order/:id" element={<OrderConfirmationPage />} />
+        <Route path="/wishlist" element={<WishlistPage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
 
       <Footer />

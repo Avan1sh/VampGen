@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate, useLocation } from 'react-router';
-import { ShoppingBag, User } from 'lucide-react';
+import { ShoppingBag, User, Search, Heart } from 'lucide-react';
 import { useScrollPosition } from '@/hooks/useScrollPosition';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
+import { useWishlist } from '@/context/WishlistContext';
+import SearchOverlay from '@/components/SearchOverlay';
 
 interface NavLinkDef {
   name: string;
@@ -36,6 +38,8 @@ export default function Navbar() {
   const location = useLocation();
   const { totalItems } = useCart();
   const { user } = useAuth();
+  const { count: wishlistCount } = useWishlist();
+  const [searchOpen, setSearchOpen] = useState(false);
 
   const isHome = location.pathname === '/';
 
@@ -117,6 +121,28 @@ export default function Navbar() {
 
           {/* Right actions */}
           <div className="flex items-center gap-1 lg:gap-3">
+            {/* Search */}
+            <button
+              onClick={() => setSearchOpen(true)}
+              aria-label="Search"
+              className="p-2 text-white/70 hover:text-white transition-colors duration-300"
+            >
+              <Search className="w-5 h-5" strokeWidth={1.5} />
+            </button>
+            {/* Wishlist */}
+            <Link
+              to="/wishlist"
+              onClick={() => setMobileOpen(false)}
+              aria-label={`Wishlist, ${wishlistCount} ${wishlistCount === 1 ? 'item' : 'items'}`}
+              className="relative p-2 text-white/70 hover:text-white transition-colors duration-300"
+            >
+              <Heart className="w-5 h-5" strokeWidth={1.5} />
+              {wishlistCount > 0 && (
+                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center bg-blood text-white text-[10px] font-inter font-semibold rounded-full">
+                  {wishlistCount}
+                </span>
+              )}
+            </Link>
             {/* Account */}
             <Link
               to={user ? '/account' : '/login'}
@@ -228,6 +254,8 @@ export default function Navbar() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
     </>
   );
 }

@@ -1,14 +1,18 @@
 import { Link } from 'react-router';
 import { motion } from 'framer-motion';
+import { Heart } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
+import { useWishlist } from '@/context/WishlistContext';
 import { formatPrice, discountPercent, type Product } from '@/types/product';
 
 /**
- * Reusable product grid card. Uses a stretched-link overlay so the whole card
- * navigates to the PDP while the "Add to Bag" button stays independently clickable.
+ * Reusable product grid card. A stretched-link overlay navigates to the PDP,
+ * while the wishlist heart and "Add to Bag" button stay independently clickable.
  */
 export default function ProductCard({ product, index = 0 }: { product: Product; index?: number }) {
   const { addItem } = useCart();
+  const { has, toggle } = useWishlist();
+  const wished = has(product.id);
   const discount = discountPercent(product.price, product.originalPrice);
   const defaultSize = product.sizes.includes('M') ? 'M' : product.sizes[0];
 
@@ -21,11 +25,20 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
       className="group relative bg-crypt border border-white/5 rounded-lg overflow-hidden"
     >
       {/* Stretched link covers the card for navigation */}
-      <Link
-        to={`/product/${product.id}`}
-        aria-label={`View ${product.name}`}
-        className="absolute inset-0 z-10"
-      />
+      <Link to={`/product/${product.id}`} aria-label={`View ${product.name}`} className="absolute inset-0 z-10" />
+
+      {/* Wishlist heart */}
+      <button
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          toggle(product);
+        }}
+        aria-label={wished ? 'Remove from wishlist' : 'Save to wishlist'}
+        className="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center text-white/70 hover:text-blood transition-colors"
+      >
+        <Heart className={`w-4 h-4 transition-colors ${wished ? 'fill-blood text-blood' : ''}`} />
+      </button>
 
       <div className="relative overflow-hidden">
         <img
@@ -38,11 +51,6 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
         {product.badge && (
           <span className="absolute top-3 left-3 bg-blood/90 text-white text-[10px] font-inter uppercase tracking-[0.15em] px-2.5 py-1 rounded-full">
             {product.badge}
-          </span>
-        )}
-        {discount && (
-          <span className="absolute top-3 right-3 bg-black/70 text-ember text-[10px] font-inter uppercase tracking-[0.15em] px-2.5 py-1 rounded-full">
-            -{discount}%
           </span>
         )}
       </div>
@@ -61,6 +69,7 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
               {formatPrice(product.originalPrice)}
             </span>
           )}
+          {discount && <span className="font-inter text-xs uppercase tracking-[0.1em] text-ember">-{discount}%</span>}
         </div>
 
         <button

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router';
 import { motion } from 'framer-motion';
-import { Minus, Plus, Check } from 'lucide-react';
+import { Minus, Plus, Check, Heart } from 'lucide-react';
 import { toast } from 'sonner';
 import {
   Accordion,
@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/accordion';
 import ProductCard from '@/components/ProductCard';
 import { useCart } from '@/context/CartContext';
+import { useWishlist } from '@/context/WishlistContext';
 import { useProduct } from '@/hooks/useCatalog';
 import { formatPrice, discountPercent } from '@/types/product';
 import type { ProductDetail } from '@/lib/api';
@@ -46,6 +47,8 @@ export default function ProductDetailPage() {
 
 function ProductView({ product }: { product: ProductDetail }) {
   const { addItem } = useCart();
+  const { has, toggle } = useWishlist();
+  const wished = has(product.id);
   const related = product.related ?? [];
   const discount = discountPercent(product.price, product.originalPrice);
   const isOneSize = product.sizes.length === 1;
@@ -209,6 +212,13 @@ function ProductView({ product }: { product: ProductDetail }) {
                 className="flex-1 bg-blood text-white rounded-full py-3.5 font-inter text-sm uppercase tracking-[0.15em] hover:bg-dark-blood hover:shadow-[0_0_25px_rgba(220,38,38,0.4)] transition-all duration-300"
               >
                 Add to Bag
+              </button>
+              <button
+                onClick={() => toggle(product)}
+                aria-label={wished ? 'Remove from wishlist' : 'Save to wishlist'}
+                className="w-12 h-12 shrink-0 border border-white/15 rounded-full flex items-center justify-center hover:border-blood/50 transition-colors"
+              >
+                <Heart className={`w-5 h-5 transition-colors ${wished ? 'fill-blood text-blood' : 'text-mist'}`} />
               </button>
             </div>
 
