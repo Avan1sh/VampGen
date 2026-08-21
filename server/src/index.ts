@@ -9,6 +9,8 @@ import ordersRouter from './modules/orders/orders.routes';
 import { notFound, errorHandler } from './middleware/error';
 
 const app = express();
+// Behind Render's TLS-terminating proxy — needed for correct protocol/IP detection.
+app.set('trust proxy', 1);
 const PORT = Number(process.env.PORT) || 4000;
 const WEB_ORIGIN = process.env.WEB_ORIGIN || 'http://localhost:3000';
 

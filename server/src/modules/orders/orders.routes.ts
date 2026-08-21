@@ -7,7 +7,7 @@ import { serializeOrder } from '../../serializers/order';
 
 const router = Router();
 
-const FREE_SHIPPING_CENTS = 15000; // $150
+const FREE_SHIPPING_CENTS = 9900; // $99
 const FLAT_SHIPPING_CENTS = 999; // $9.99
 
 const addressSchema = z.object({

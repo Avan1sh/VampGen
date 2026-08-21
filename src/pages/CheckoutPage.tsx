@@ -12,7 +12,7 @@ import { formatPrice } from '@/types/product';
 const inputClass =
   'w-full bg-void border border-white/15 rounded-md px-4 py-3 font-inter text-sm text-ghost placeholder:text-smoke focus:outline-none focus:border-blood/60 transition-colors';
 
-const FREE_SHIPPING = 150;
+const FREE_SHIPPING = 99;
 
 export default function CheckoutPage() {
   const { items, subtotal, clearCart } = useCart();

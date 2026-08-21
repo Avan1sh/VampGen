@@ -1,15 +1,14 @@
 // VAMPGEN — Prisma schema
-// Local dev runs on SQLite (zero-setup, no Docker daemon required).
-// Production deploys to PostgreSQL (see docs/BACKEND.md).
+// Runs on PostgreSQL (Neon) in both development and production.
 // Money is stored as integer cents everywhere (never floats).
-// Arrays/enums/json are held as JSON strings for portability across both engines.
+// Arrays/enums/json are held as JSON strings (kept from the portable schema).
 
 generator client {
   provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 

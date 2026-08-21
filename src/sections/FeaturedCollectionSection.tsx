@@ -85,18 +85,18 @@ export default function FeaturedCollectionSection() {
           animate={isInView ? 'visible' : 'hidden'}
           className="flex flex-col gap-6"
         >
-          {/* Row 1: Large left + 2 standard stacked right */}
+          {/* Row 1: Large left + 2 standard right */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <ProductCard product={a} large />
-            <div className="flex flex-col gap-6">
+            <div className="flex flex-col sm:flex-row gap-6">
               <ProductCard product={b} className="flex-1" />
               <ProductCard product={c} className="flex-1" />
             </div>
           </div>
 
-          {/* Row 2: 2 standard stacked left + Large right */}
+          {/* Row 2: 2 standard left + Large right */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div className="flex flex-col gap-6 order-2 lg:order-1">
+            <div className="flex flex-col sm:flex-row gap-6 order-2 lg:order-1">
               <ProductCard product={d} className="flex-1" />
               <ProductCard product={e} className="flex-1" />
             </div>

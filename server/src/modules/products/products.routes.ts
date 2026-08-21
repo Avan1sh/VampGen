@@ -33,8 +33,11 @@ router.get('/', async (req, res) => {
   if (world) where.world = { slug: world };
   if (featured === 'true') where.featured = true;
   if (search) {
-    // SQLite's LIKE is case-insensitive for ASCII; `mode` is Postgres-only.
-    where.OR = [{ name: { contains: search } }, { description: { contains: search } }];
+    // Postgres LIKE is case-sensitive, so `mode: 'insensitive'` (→ ILIKE) is required.
+    where.OR = [
+      { name: { contains: search, mode: 'insensitive' } },
+      { description: { contains: search, mode: 'insensitive' } },
+    ];
   }
 
   const products = await prisma.product.findMany({

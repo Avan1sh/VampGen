@@ -223,7 +223,7 @@ function ProductView({ product }: { product: ProductDetail }) {
             </div>
 
             <div className="mt-5 flex items-center gap-2 font-inter text-xs text-smoke">
-              <Check className="w-3.5 h-3.5 text-ember" /> Free shipping over $150 · 30-day returns
+              <Check className="w-3.5 h-3.5 text-ember" /> Free shipping over $99 · 30-day returns
             </div>
 
             {/* Accordion */}
@@ -249,7 +249,7 @@ function ProductView({ product }: { product: ProductDetail }) {
                 </AccordionTrigger>
                 <AccordionContent>
                   <p className="font-inter text-sm text-white/50 leading-relaxed">
-                    Free standard shipping on orders over $150, with express options at checkout. Returns
+                    Free standard shipping on orders over $99, with express options at checkout. Returns
                     accepted within 30 days in original, unworn condition.
                   </p>
                 </AccordionContent>

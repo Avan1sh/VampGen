@@ -1,0 +1,31 @@
+# Render Blueprint — VAMPGEN API (Express + Prisma + Postgres)
+# Deploy: Render Dashboard → New → Blueprint → select the Avan1sh/VampGen repo.
+# Fill the `sync: false` secrets (DATABASE_URL, WEB_ORIGIN, GOOGLE_CLIENT_ID) in the dashboard.
+services:
+  - type: web
+    name: vampgen-api
+    runtime: node
+    rootDir: server
+    plan: free
+    region: ohio
+    branch: main
+    buildCommand: npm install && npx prisma generate && npx prisma migrate deploy
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "20"
+      # Neon Postgres connection string — paste in the dashboard (kept out of git).
+      - key: DATABASE_URL
+        sync: false
+      # Auto-generated strong secret for signing JWTs.
+      - key: JWT_SECRET
+        generateValue: true
+      # The deployed Vercel web origin, e.g. https://vampgen.vercel.app (for CORS).
+      - key: WEB_ORIGIN
+        sync: false
+      # Google OAuth client ID (same value the frontend uses).
+      - key: GOOGLE_CLIENT_ID
+        sync: false

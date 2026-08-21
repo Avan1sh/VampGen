@@ -11,10 +11,13 @@ const router = Router();
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
 const googleClient = new OAuth2Client();
 
+const isProd = process.env.NODE_ENV === 'production';
 const cookieOptions = {
   httpOnly: true,
-  sameSite: 'lax' as const,
-  secure: process.env.NODE_ENV === 'production',
+  // Web (Vercel) and API (Render) live on different domains in prod, so the
+  // session cookie must be SameSite=None + Secure to survive cross-site fetches.
+  sameSite: isProd ? ('none' as const) : ('lax' as const),
+  secure: isProd,
   maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
 };
 

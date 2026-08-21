@@ -15,6 +15,10 @@ dist-ssr
 # Local env files (.env.example stays tracked)
 .env
 
+# Prisma local SQLite database (dev only — prod uses Postgres on Neon)
+*.db
+*.db-journal
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
