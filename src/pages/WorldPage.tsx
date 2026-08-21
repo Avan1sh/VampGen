@@ -2,17 +2,29 @@ import { useEffect } from 'react';
 import { Link, useParams } from 'react-router';
 import { motion } from 'framer-motion';
 import ProductCard from '@/components/ProductCard';
-import { getWorld, getProductsByWorld } from '@/data/products';
+import ProductGridSkeleton from '@/components/ProductGridSkeleton';
+import { useCollection } from '@/hooks/useCatalog';
 
 export default function WorldPage() {
   const { slug } = useParams<{ slug: string }>();
-  const world = getWorld(slug);
+  const { data: world, isLoading, isError } = useCollection(slug);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [slug]);
 
-  if (!world) {
+  if (isLoading) {
+    return (
+      <div className="bg-void min-h-screen">
+        <div className="h-[60vh] min-h-[420px] bg-crypt animate-pulse" />
+        <section className="max-w-7xl mx-auto px-6 lg:px-8 py-16 lg:py-20">
+          <ProductGridSkeleton count={3} />
+        </section>
+      </div>
+    );
+  }
+
+  if (isError || !world) {
     return (
       <section className="min-h-screen bg-void flex flex-col items-center justify-center text-center px-6">
         <h1 className="font-cinzel text-4xl text-ghost mb-4">No such world</h1>
@@ -27,7 +39,7 @@ export default function WorldPage() {
     );
   }
 
-  const items = getProductsByWorld(world.slug);
+  const items = world.products;
 
   return (
     <div className="bg-void min-h-screen">

@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import ProductCard from '@/components/ProductCard';
-import { products } from '@/data/products';
+import ProductGridSkeleton from '@/components/ProductGridSkeleton';
+import { useProducts } from '@/hooks/useCatalog';
 
-const CATEGORIES = ['All', ...Array.from(new Set(products.map((p) => p.category)))];
+const CATEGORIES = ['All', 'Outerwear', 'Dresses', 'Accessories', 'Formal', 'Lingerie'];
 
 const SORTS = [
   { value: 'featured', label: 'Featured' },
@@ -20,19 +21,8 @@ export default function ShopPage() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
-  const visible = useMemo(() => {
-    const list = category === 'All' ? [...products] : products.filter((p) => p.category === category);
-    switch (sort) {
-      case 'price-asc':
-        return list.sort((a, b) => a.price - b.price);
-      case 'price-desc':
-        return list.sort((a, b) => b.price - a.price);
-      case 'name':
-        return list.sort((a, b) => a.name.localeCompare(b.name));
-      default:
-        return list.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)));
-    }
-  }, [category, sort]);
+  const { data: products, isLoading, isError, error } = useProducts({ category, sort });
+  const count = products?.length ?? 0;
 
   return (
     <section className="relative min-h-screen bg-void pt-32 pb-24 px-6 lg:px-8">
@@ -53,7 +43,7 @@ export default function ShopPage() {
           <div className="mt-3 flex items-center gap-4">
             <div className="h-px w-16 bg-blood/50" />
             <span className="font-inter text-xs uppercase tracking-[0.3em] text-mist">
-              {visible.length} {visible.length === 1 ? 'piece' : 'pieces'}
+              {isLoading ? 'Loading…' : `${count} ${count === 1 ? 'piece' : 'pieces'}`}
             </span>
           </div>
         </motion.div>
@@ -94,10 +84,17 @@ export default function ShopPage() {
           </div>
         </div>
 
-        {/* Grid */}
-        {visible.length > 0 ? (
+        {/* Grid / states */}
+        {isLoading ? (
+          <ProductGridSkeleton count={6} />
+        ) : isError ? (
+          <div className="text-center py-24 font-inter">
+            <p className="text-blood mb-2">Couldn't reach the catalogue.</p>
+            <p className="text-sm text-smoke">{(error as Error)?.message}</p>
+          </div>
+        ) : products && products.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {visible.map((p, i) => (
+            {products.map((p, i) => (
               <ProductCard key={p.id} product={p} index={i} />
             ))}
           </div>

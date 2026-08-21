@@ -1,0 +1,149 @@
+import type { Product } from '@/types/product';
+
+const API_ORIGIN = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
+const BASE = `${API_ORIGIN}/api`;
+
+export interface World {
+  slug: string;
+  name: string;
+  tagline: string;
+  description: string;
+  image: string;
+}
+
+export interface ProductDetail extends Product {
+  worldName: string;
+  related: Product[];
+}
+
+export interface WorldWithProducts extends World {
+  products: Product[];
+}
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  name: string;
+  role: string;
+  avatarUrl?: string | null;
+}
+
+export interface OrderAddress {
+  fullName: string;
+  line1: string;
+  line2?: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+  phone?: string;
+}
+
+export interface OrderItem {
+  id: string;
+  productName: string;
+  size: string;
+  color: string;
+  unitPrice: number;
+  quantity: number;
+}
+
+export interface Order {
+  id: string;
+  orderNumber: string;
+  email: string;
+  status: string;
+  subtotal: number;
+  shipping: number;
+  total: number;
+  shippingAddress: OrderAddress | null;
+  items: OrderItem[];
+  createdAt: string;
+}
+
+export interface CheckoutPayload {
+  email: string;
+  shippingAddress: OrderAddress;
+  items: { productId: string; size: string; color: string; quantity: number }[];
+}
+
+export interface ProductQuery {
+  category?: string;
+  world?: string;
+  search?: string;
+  sort?: string;
+  featured?: boolean;
+}
+
+async function getJSON<T>(path: string): Promise<T> {
+  const res = await fetch(`${BASE}${path}`, { credentials: 'include' });
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as { error?: string } | null;
+    throw new Error(body?.error ?? `Request failed (${res.status})`);
+  }
+  return (await res.json()) as T;
+}
+
+async function postJSON<T>(path: string, body: unknown): Promise<T> {
+  const res = await fetch(`${BASE}${path}`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) {
+    const errBody = (await res.json().catch(() => null)) as { error?: string } | null;
+    throw new Error(errBody?.error ?? `Request failed (${res.status})`);
+  }
+  return (await res.json()) as T;
+}
+
+export const api = {
+  products(query: ProductQuery = {}) {
+    const p = new URLSearchParams();
+    if (query.category && query.category !== 'All') p.set('category', query.category);
+    if (query.world) p.set('world', query.world);
+    if (query.search) p.set('search', query.search);
+    if (query.sort) p.set('sort', query.sort);
+    if (query.featured) p.set('featured', 'true');
+    const qs = p.toString();
+    return getJSON<Product[]>(`/products${qs ? `?${qs}` : ''}`);
+  },
+  product(slug: string) {
+    return getJSON<ProductDetail>(`/products/${encodeURIComponent(slug)}`);
+  },
+  collections() {
+    return getJSON<World[]>('/collections');
+  },
+  collection(slug: string) {
+    return getJSON<WorldWithProducts>(`/collections/${encodeURIComponent(slug)}`);
+  },
+
+  // --- auth ---
+  register(body: { name: string; email: string; password: string }) {
+    return postJSON<{ user: AuthUser }>('/auth/register', body);
+  },
+  login(body: { email: string; password: string }) {
+    return postJSON<{ user: AuthUser }>('/auth/login', body);
+  },
+  googleLogin(credential: string) {
+    return postJSON<{ user: AuthUser }>('/auth/google', { credential });
+  },
+  logout() {
+    return postJSON<{ ok: boolean }>('/auth/logout', {});
+  },
+  me() {
+    return getJSON<{ user: AuthUser }>('/auth/me');
+  },
+
+  // --- orders ---
+  createOrder(payload: CheckoutPayload) {
+    return postJSON<Order>('/orders', payload);
+  },
+  orders() {
+    return getJSON<Order[]>('/orders');
+  },
+  order(id: string) {
+    return getJSON<Order>(`/orders/${encodeURIComponent(id)}`);
+  },
+};

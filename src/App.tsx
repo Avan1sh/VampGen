@@ -10,6 +10,10 @@ import ShopPage from '@/pages/ShopPage';
 import WorldPage from '@/pages/WorldPage';
 import ProductDetailPage from '@/pages/ProductDetailPage';
 import CartPage from '@/pages/CartPage';
+import AuthPage from '@/pages/AuthPage';
+import AccountPage from '@/pages/AccountPage';
+import CheckoutPage from '@/pages/CheckoutPage';
+import OrderConfirmationPage from '@/pages/OrderConfirmationPage';
 
 export default function App() {
   useSmoothScroll();
@@ -26,6 +30,10 @@ export default function App() {
         <Route path="/world/:slug" element={<WorldPage />} />
         <Route path="/product/:slug" element={<ProductDetailPage />} />
         <Route path="/cart" element={<CartPage />} />
+        <Route path="/login" element={<AuthPage />} />
+        <Route path="/account" element={<AccountPage />} />
+        <Route path="/checkout" element={<CheckoutPage />} />
+        <Route path="/order/:id" element={<OrderConfirmationPage />} />
       </Routes>
 
       <Footer />

@@ -1,0 +1,189 @@
+// VAMPGEN — Prisma schema
+// Local dev runs on SQLite (zero-setup, no Docker daemon required).
+// Production deploys to PostgreSQL (see docs/BACKEND.md).
+// Money is stored as integer cents everywhere (never floats).
+// Arrays/enums/json are held as JSON strings for portability across both engines.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model World {
+  id          String    @id @default(uuid())
+  slug        String    @unique
+  name        String
+  tagline     String
+  description String
+  image       String
+  products    Product[]
+  createdAt   DateTime  @default(now())
+}
+
+model Product {
+  id            String         @id @default(uuid())
+  slug          String         @unique
+  name          String
+  description   String
+  details       String // JSON-encoded string[]
+  category      String
+  worldId       String
+  world         World          @relation(fields: [worldId], references: [id])
+  basePrice     Int // cents
+  originalPrice Int? // cents
+  badge         String?
+  featured      Boolean        @default(false)
+  images        ProductImage[]
+  variants      Variant[]
+  reviews       Review[]
+  wishlistItems WishlistItem[]
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  @@index([worldId])
+  @@index([category])
+}
+
+model ProductImage {
+  id        String  @id @default(uuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       String
+  position  Int     @default(0)
+
+  @@index([productId])
+}
+
+model Variant {
+  id            String      @id @default(uuid())
+  productId     String
+  product       Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
+  size          String
+  colorName     String
+  colorHex      String
+  sku           String      @unique
+  stock         Int         @default(0)
+  priceOverride Int? // cents
+  cartItems     CartItem[]
+  orderItems    OrderItem[]
+
+  @@unique([productId, size, colorName])
+  @@index([productId])
+}
+
+model User {
+  id           String         @id @default(uuid())
+  email        String         @unique
+  passwordHash String? // null for Google-only accounts
+  name         String
+  role         String         @default("CUSTOMER") // CUSTOMER | ADMIN
+  googleId     String?        @unique
+  avatarUrl    String?
+  cart         Cart?
+  orders       Order[]
+  addresses    Address[]
+  reviews      Review[]
+  wishlist     WishlistItem[]
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+}
+
+model Cart {
+  id        String     @id @default(uuid())
+  userId    String?    @unique
+  user      User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sessionId String?    @unique
+  items     CartItem[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model CartItem {
+  id        String  @id @default(uuid())
+  cartId    String
+  cart      Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  variantId String
+  variant   Variant @relation(fields: [variantId], references: [id])
+  quantity  Int     @default(1)
+
+  @@unique([cartId, variantId])
+  @@index([cartId])
+}
+
+model Address {
+  id         String  @id @default(uuid())
+  userId     String
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  fullName   String
+  line1      String
+  line2      String?
+  city       String
+  state      String
+  postalCode String
+  country    String
+  phone      String?
+  isDefault  Boolean @default(false)
+
+  @@index([userId])
+}
+
+model Order {
+  id              String      @id @default(uuid())
+  userId          String?
+  user            User?       @relation(fields: [userId], references: [id])
+  email           String
+  status          String      @default("PENDING") // PENDING | PAID | SHIPPED | DELIVERED | CANCELLED
+  subtotal        Int // cents
+  shipping        Int // cents
+  total           Int // cents
+  shippingAddress String // JSON-encoded address snapshot
+  items           OrderItem[]
+  createdAt       DateTime    @default(now())
+
+  @@index([userId])
+}
+
+model OrderItem {
+  id          String   @id @default(uuid())
+  orderId     String
+  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variantId   String?
+  variant     Variant? @relation(fields: [variantId], references: [id])
+  productName String // snapshot
+  size        String
+  color       String
+  unitPrice   Int // cents snapshot
+  quantity    Int
+
+  @@index([orderId])
+}
+
+model Review {
+  id        String   @id @default(uuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rating    Int
+  title     String
+  body      String
+  createdAt DateTime @default(now())
+
+  @@index([productId])
+}
+
+model WishlistItem {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, productId])
+}

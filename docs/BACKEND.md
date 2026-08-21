@@ -10,7 +10,7 @@ A proposal for turning VAMPGEN from a mock-data storefront into a full-stack app
 |---|---|---|
 | **Runtime** | Node.js 20 + **TypeScript** | End-to-end TypeScript with the React frontend — shared types, one language |
 | **Framework** | **Express** (or Fastify) | The most recognised Node API framework; clean, well-understood, hugely employable |
-| **Database** | **PostgreSQL** | Industry-standard relational DB; the right fit for an inventory/orders domain |
+| **Database** | **SQLite** (dev) → **PostgreSQL** (prod) | Zero-setup locally; industry-standard relational DB in production. Schema kept portable across both |
 | **ORM** | **Prisma** | Type-safe queries, painless migrations, great DX — pairs perfectly with TS |
 | **Auth** | **JWT** in httpOnly cookies + **bcrypt/argon2** | Stateless, secure, simple to demonstrate |
 | **Validation** | **Zod** | Already used on the frontend — share schemas across the stack |
@@ -18,6 +18,8 @@ A proposal for turning VAMPGEN from a mock-data storefront into a full-stack app
 | **Hosting** | API → **Render/Railway**, DB → **Neon**, Web → **Vercel** | Generous free tiers, zero-config Postgres |
 
 > **Money is stored as integer cents** everywhere (never floats) — a small detail that signals real-world care.
+>
+> **Local dev uses SQLite, production uses PostgreSQL.** The schema holds arrays/enums/JSON as JSON-encoded strings, so the same models run unchanged on both engines — zero-setup local development, real Postgres in production.
 
 ### Why this stack
 - **Resume-legible.** Node + Express + PostgreSQL + Prisma + JWT is the single most recognisable, in-demand backend combination — every line reads as a hireable keyword.

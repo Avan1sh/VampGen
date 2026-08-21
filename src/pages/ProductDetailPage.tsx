@@ -11,24 +11,27 @@ import {
 } from '@/components/ui/accordion';
 import ProductCard from '@/components/ProductCard';
 import { useCart } from '@/context/CartContext';
-import { getProduct, getRelatedProducts, getWorld } from '@/data/products';
-import { formatPrice, discountPercent, type Product } from '@/types/product';
+import { useProduct } from '@/hooks/useCatalog';
+import { formatPrice, discountPercent } from '@/types/product';
+import type { ProductDetail } from '@/lib/api';
 
 export default function ProductDetailPage() {
   const { slug } = useParams<{ slug: string }>();
-  const product = getProduct(slug);
+  const { data: product, isLoading, isError } = useProduct(slug);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, [slug]);
 
-  if (!product) {
+  if (isLoading) return <ProductLoading />;
+
+  if (isError || !product) {
     return (
       <section className="min-h-screen bg-void flex flex-col items-center justify-center text-center px-6">
         <h1 className="font-cinzel text-4xl text-ghost mb-4">Lost to the dark</h1>
         <p className="font-inter text-mist mb-8">We couldn't find that piece.</p>
         <Link
-          to="/#featured"
+          to="/shop"
           className="border border-blood/40 text-ember px-8 py-3 rounded-full text-xs font-inter uppercase tracking-[0.15em] hover:bg-blood hover:text-white hover:border-blood transition-all duration-400"
         >
           Back to the collection
@@ -41,10 +44,9 @@ export default function ProductDetailPage() {
   return <ProductView key={product.id} product={product} />;
 }
 
-function ProductView({ product }: { product: Product }) {
+function ProductView({ product }: { product: ProductDetail }) {
   const { addItem } = useCart();
-  const world = getWorld(product.world);
-  const related = getRelatedProducts(product, 4);
+  const related = product.related ?? [];
   const discount = discountPercent(product.price, product.originalPrice);
   const isOneSize = product.sizes.length === 1;
 
@@ -68,12 +70,10 @@ function ProductView({ product }: { product: Product }) {
         <nav className="mb-8 font-inter text-xs uppercase tracking-[0.15em] text-smoke flex items-center gap-2 flex-wrap">
           <Link to="/" className="hover:text-ghost transition-colors">Home</Link>
           <span>/</span>
-          {world && (
-            <>
-              <Link to={`/world/${world.slug}`} className="hover:text-ghost transition-colors">{world.name}</Link>
-              <span>/</span>
-            </>
-          )}
+          <Link to={`/world/${product.world}`} className="hover:text-ghost transition-colors">
+            {product.worldName}
+          </Link>
+          <span>/</span>
           <span className="text-mist">{product.name}</span>
         </nav>
 
@@ -259,6 +259,31 @@ function ProductView({ product }: { product: Product }) {
             </div>
           </div>
         )}
+      </div>
+    </section>
+  );
+}
+
+function ProductLoading() {
+  return (
+    <section className="relative min-h-screen bg-void pt-28 pb-24 px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto">
+        <div className="h-3 w-52 bg-white/10 rounded mb-8 animate-pulse" />
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">
+          <div className="h-[60vh] lg:h-[75vh] bg-crypt border border-white/5 rounded-lg animate-pulse" />
+          <div className="space-y-5">
+            <div className="h-3 w-24 bg-white/10 rounded animate-pulse" />
+            <div className="h-10 w-3/4 bg-white/10 rounded animate-pulse" />
+            <div className="h-8 w-44 bg-white/10 rounded animate-pulse" />
+            <div className="h-px w-16 bg-white/10" />
+            <div className="h-24 w-full bg-white/[0.06] rounded animate-pulse" />
+            <div className="flex gap-3">
+              <div className="w-9 h-9 rounded-full bg-white/10 animate-pulse" />
+              <div className="w-9 h-9 rounded-full bg-white/10 animate-pulse" />
+            </div>
+            <div className="h-11 w-full bg-white/10 rounded-full animate-pulse" />
+          </div>
+        </div>
       </div>
     </section>
   );

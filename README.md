@@ -65,6 +65,11 @@ The project is intentionally built like a real product: a reusable component lib
 - **Zod** — schema validation · **Sonner** — toasts · **lucide-react** — icons
 - **ESLint** + **TypeScript ESLint**
 
+**Backend** — see [`docs/BACKEND.md`](docs/BACKEND.md)
+- **Express 5** + **TypeScript** REST API, **Prisma** ORM
+- **SQLite** (local dev) / **PostgreSQL** (production)
+- **TanStack Query** data fetching · **Zod** validation · JWT auth
+
 ---
 
 ## 📸 Screenshots
@@ -137,7 +142,8 @@ src/
 - [ ] **Phase 3** — Client-side search, wishlist, 404 + dead-end cleanup
 - [ ] **Phase 4** — Multi-step checkout + order confirmation
 - [ ] **Phase 5** — Deploy (Vercel), social/OG meta, Lighthouse & a11y pass
-- [ ] **Backend** — REST API (Node · PostgreSQL · Prisma): catalog, auth, cart & orders — see [`docs/BACKEND.md`](docs/BACKEND.md)
+- [x] **Backend API** — Express · Prisma · SQLite (dev) / PostgreSQL (prod): live catalog & collection endpoints, storefront wired via TanStack Query
+- [ ] **Backend** — auth, cart & orders API — see [`docs/BACKEND.md`](docs/BACKEND.md)
 
 ---
 

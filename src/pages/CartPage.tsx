@@ -1,7 +1,6 @@
 import { Link } from 'react-router';
 import { motion } from 'framer-motion';
 import { Minus, Plus, Trash2, ShoppingBag, ArrowLeft } from 'lucide-react';
-import { toast } from 'sonner';
 import { useCart } from '@/context/CartContext';
 import { formatPrice } from '@/types/product';
 
@@ -172,12 +171,12 @@ export default function CartPage() {
                 </div>
               </div>
 
-              <button
-                onClick={() => toast.success('Checkout is coming soon — thanks for trying VAMPGEN.')}
-                className="mt-8 w-full bg-blood text-white rounded-full py-3.5 font-inter text-sm uppercase tracking-[0.15em] hover:bg-dark-blood hover:shadow-[0_0_25px_rgba(220,38,38,0.4)] transition-all duration-300"
+              <Link
+                to="/checkout"
+                className="mt-8 block text-center w-full bg-blood text-white rounded-full py-3.5 font-inter text-sm uppercase tracking-[0.15em] hover:bg-dark-blood hover:shadow-[0_0_25px_rgba(220,38,38,0.4)] transition-all duration-300"
               >
                 Proceed to Checkout
-              </button>
+              </Link>
 
               <p className="mt-4 text-center font-inter text-[11px] text-smoke">
                 Secure checkout &middot; Free returns within 30 days
