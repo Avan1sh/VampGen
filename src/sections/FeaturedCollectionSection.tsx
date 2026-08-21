@@ -108,28 +108,36 @@ export default function FeaturedCollectionSection() {
   );
 }
 
-function ProductCard({ product, large = false }: { product: Product; large?: boolean }) {
+function ProductCard({
+  product,
+  large = false,
+  className = '',
+}: {
+  product: Product;
+  large?: boolean;
+  className?: string;
+}) {
   const { addItem } = useCart();
   const defaultSize = product.sizes.includes('M') ? 'M' : product.sizes[0];
 
   return (
     <motion.div
       variants={cardVariants}
-      className={`group relative bg-crypt border border-white/5 rounded-lg overflow-hidden ${
-        large ? 'row-span-2' : ''
-      }`}
+      className={`group relative flex flex-col bg-crypt border border-white/5 rounded-lg overflow-hidden ${className}`}
     >
       {/* Stretched link for navigation */}
       <Link to={`/product/${product.id}`} aria-label={`View ${product.name}`} className="absolute inset-0 z-10" />
 
-      {/* Image */}
-      <div className="relative overflow-hidden">
+      {/* Image — flex-1 so it absorbs any extra card height instead of leaving empty background */}
+      <div
+        className={`relative flex-1 overflow-hidden ${
+          large ? 'min-h-[24rem] lg:min-h-[32rem]' : 'min-h-[16rem] lg:min-h-[20rem]'
+        }`}
+      >
         <img
           src={product.images[0]}
           alt={product.name}
-          className={`w-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105 ${
-            large ? 'h-[24rem] lg:h-[32rem]' : 'h-64 lg:h-80'
-          }`}
+          className="w-full h-full object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
           loading="lazy"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-crypt via-transparent to-transparent" />
