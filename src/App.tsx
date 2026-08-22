@@ -5,6 +5,7 @@ import { Toaster } from '@/components/ui/sonner';
 import Navbar from '@/components/Navbar';
 import CustomCursor from '@/components/CustomCursor';
 import FilmGrainOverlay from '@/components/FilmGrainOverlay';
+import ScrollProgress from '@/components/ScrollProgress';
 import Footer from '@/components/Footer';
 // The landing route stays eager so the first paint never shows a fallback.
 import HomePage from '@/pages/HomePage';
@@ -39,6 +40,7 @@ export default function App() {
     <div className="bg-void min-h-screen">
       <CustomCursor />
       <FilmGrainOverlay />
+      <ScrollProgress />
       <Navbar />
 
       <Suspense fallback={<RouteFallback />}>

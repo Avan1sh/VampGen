@@ -99,6 +99,20 @@
 
 /* Smooth scrollbar styling */
 @layer base {
+  /* The page scrollbar is replaced by <ScrollProgress />. Inner scroll areas
+     (search results, order summaries) keep their styled scrollbars below. */
+  html {
+    scrollbar-width: none; /* Firefox */
+    -ms-overflow-style: none; /* legacy Edge */
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar {
+    width: 0;
+    height: 0;
+    display: none;
+  }
+
   ::-webkit-scrollbar {
     width: 6px;
   }
