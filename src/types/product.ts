@@ -22,6 +22,8 @@ export interface Product {
   colors: ColorOption[];
   badge?: string;
   featured?: boolean;
+  /** Aggregated review score; absent for locally-seeded catalog data. */
+  rating?: { average: number; count: number };
 }
 
 export interface CartItem {

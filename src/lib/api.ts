@@ -32,9 +32,36 @@ export interface World {
   image: string;
 }
 
+export interface RatingSummary {
+  average: number;
+  count: number;
+}
+
 export interface ProductDetail extends Product {
   worldName: string;
   related: Product[];
+  rating?: RatingSummary;
+}
+
+export interface Review {
+  id: string;
+  rating: number;
+  body: string;
+  verified: boolean;
+  createdAt: string;
+  author: { name: string; avatarUrl: string | null };
+}
+
+export interface ReviewsResponse {
+  summary: RatingSummary & { breakdown: Record<string, number> };
+  reviews: Review[];
+  /** Present when the signed-in user has already reviewed this product. */
+  myReviewId: string | null;
+}
+
+export interface ReviewInput {
+  rating: number;
+  body: string;
 }
 
 export interface WorldWithProducts extends World {
@@ -138,6 +165,24 @@ export const api = {
   },
   collection(slug: string) {
     return getJSON<WorldWithProducts>(`/collections/${encodeURIComponent(slug)}`);
+  },
+
+  // --- reviews ---
+  reviews(slug: string) {
+    return getJSON<ReviewsResponse>(`/products/${encodeURIComponent(slug)}/reviews`);
+  },
+  submitReview(slug: string, body: ReviewInput) {
+    return postJSON<Review>(`/products/${encodeURIComponent(slug)}/reviews`, body);
+  },
+  async deleteReview(slug: string) {
+    const res = await fetch(`${BASE}/products/${encodeURIComponent(slug)}/reviews`, {
+      method: 'DELETE',
+      credentials: 'include',
+    });
+    if (!res.ok) {
+      const b = (await res.json().catch(() => null)) as { error?: string } | null;
+      throw new Error(b?.error ?? `Request failed (${res.status})`);
+    }
   },
 
   // --- auth ---

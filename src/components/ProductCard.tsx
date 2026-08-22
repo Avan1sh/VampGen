@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Heart } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
+import { StarRating } from '@/components/StarRating';
 import { formatPrice, discountPercent, type Product } from '@/types/product';
 
 /**
@@ -60,6 +61,14 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
           {product.category}
         </span>
         <h3 className="font-inter font-semibold text-ghost mt-1 text-lg">{product.name}</h3>
+
+        {product.rating && product.rating.count > 0 && (
+          <div className="mt-1.5 flex items-center gap-1.5">
+            <StarRating value={product.rating.average} size="sm" />
+            <span className="font-inter text-xs text-smoke tabular-nums">({product.rating.count})</span>
+          </div>
+        )}
+
         <div className="mt-2 w-8 h-px bg-blood group-hover:w-16 transition-all duration-500 ease-gothic" />
 
         <div className="mt-3 flex items-center gap-3">

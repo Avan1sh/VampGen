@@ -168,11 +168,15 @@ model Review {
   product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  rating    Int
-  title     String
+  rating    Int // 1–5
   body      String
+  /// True when the author had already bought this product — snapshotted at write time.
+  verified  Boolean  @default(false)
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
+  // One review per shopper per product; re-submitting edits the existing one.
+  @@unique([userId, productId])
   @@index([productId])
 }
 

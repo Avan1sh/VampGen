@@ -10,6 +10,8 @@ import {
   AccordionTrigger,
 } from '@/components/ui/accordion';
 import ProductCard from '@/components/ProductCard';
+import ProductReviews from '@/components/ProductReviews';
+import { StarRating } from '@/components/StarRating';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { useProduct } from '@/hooks/useCatalog';
@@ -122,6 +124,16 @@ function ProductView({ product }: { product: ProductDetail }) {
           >
             <span className="font-inter text-xs uppercase tracking-[0.25em] text-ember">{product.category}</span>
             <h1 className="font-cinzel text-4xl lg:text-5xl text-ghost mt-3 leading-tight">{product.name}</h1>
+
+            {product.rating && product.rating.count > 0 && (
+              <a href="#reviews" className="mt-3 inline-flex items-center gap-2 group/rating">
+                <StarRating value={product.rating.average} size="sm" />
+                <span className="font-inter text-xs text-mist group-hover/rating:text-ghost transition-colors">
+                  {product.rating.average.toFixed(1)} · {product.rating.count}{' '}
+                  {product.rating.count === 1 ? 'review' : 'reviews'}
+                </span>
+              </a>
+            )}
 
             <div className="mt-5 flex items-center gap-4 flex-wrap">
               <span className="font-inter text-3xl text-ghost font-bold">{formatPrice(product.price)}</span>
@@ -257,6 +269,8 @@ function ProductView({ product }: { product: ProductDetail }) {
             </Accordion>
           </motion.div>
         </div>
+
+        <ProductReviews slug={product.id} />
 
         {/* Related */}
         {related.length > 0 && (
