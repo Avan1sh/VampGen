@@ -64,6 +64,33 @@ export interface ReviewInput {
   body: string;
 }
 
+/** A cart line as stored on the server; mirrors the local CartItem shape. */
+export interface ServerCartItem {
+  key: string;
+  productId: string;
+  name: string;
+  price: number;
+  image: string;
+  size: string;
+  color: string;
+  quantity: number;
+  stock: number;
+}
+
+export interface CartResponse {
+  items: ServerCartItem[];
+}
+
+export interface VariantRef {
+  productId: string;
+  size: string;
+  color: string;
+}
+
+export interface WishlistResponse {
+  items: Product[];
+}
+
 export interface WorldWithProducts extends World {
   products: Product[];
 }
@@ -209,6 +236,41 @@ export const api = {
   },
   me() {
     return getJSON<{ user: AuthUser }>('/auth/me');
+  },
+
+  // --- cart (signed-in shoppers; guests use localStorage) ---
+  cart() {
+    return getJSON<CartResponse>('/cart');
+  },
+  addCartItem(body: VariantRef & { quantity?: number }) {
+    return postJSON<CartResponse>('/cart/items', body);
+  },
+  setCartItemQuantity(body: VariantRef & { quantity: number }) {
+    return sendJSON<CartResponse>('PATCH', '/cart/items', body);
+  },
+  clearServerCart() {
+    return sendJSON<CartResponse>('DELETE', '/cart', undefined);
+  },
+  mergeCart(items: (VariantRef & { quantity: number })[]) {
+    return postJSON<CartResponse & { merged: number; skipped: string[] }>('/cart/merge', { items });
+  },
+
+  // --- wishlist ---
+  wishlist() {
+    return getJSON<WishlistResponse>('/wishlist');
+  },
+  addWishlistItem(productId: string) {
+    return postJSON<WishlistResponse>('/wishlist', { productId });
+  },
+  removeWishlistItem(productId: string) {
+    return sendJSON<WishlistResponse>(
+      'DELETE',
+      `/wishlist/${encodeURIComponent(productId)}`,
+      undefined
+    );
+  },
+  mergeWishlist(productIds: string[]) {
+    return postJSON<WishlistResponse & { merged: number }>('/wishlist/merge', { productIds });
   },
 
   // --- orders ---

@@ -6,6 +6,8 @@ import authRouter from './modules/auth/auth.routes';
 import productsRouter from './modules/products/products.routes';
 import collectionsRouter from './modules/collections/collections.routes';
 import ordersRouter from './modules/orders/orders.routes';
+import cartRouter from './modules/cart/cart.routes';
+import wishlistRouter from './modules/wishlist/wishlist.routes';
 import { notFound, errorHandler } from './middleware/error';
 
 // WEB_ORIGIN accepts a comma-separated list so the API can serve the production
@@ -48,6 +50,8 @@ app.use('/api/auth', authRouter);
 app.use('/api/products', productsRouter);
 app.use('/api/collections', collectionsRouter);
 app.use('/api/orders', ordersRouter);
+app.use('/api/cart', cartRouter);
+app.use('/api/wishlist', wishlistRouter);
 
 app.use(notFound);
 app.use(errorHandler);
