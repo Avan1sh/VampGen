@@ -12,9 +12,26 @@ const app = express();
 // Behind Render's TLS-terminating proxy — needed for correct protocol/IP detection.
 app.set('trust proxy', 1);
 const PORT = Number(process.env.PORT) || 4000;
-const WEB_ORIGIN = process.env.WEB_ORIGIN || 'http://localhost:3000';
+// WEB_ORIGIN accepts a comma-separated list so the API can serve the production
+// site, a custom domain, and local dev without a redeploy per URL.
+const allowedOrigins = (process.env.WEB_ORIGIN || 'http://localhost:3000')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
 
-app.use(cors({ origin: WEB_ORIGIN, credentials: true }));
+app.use(
+  cors({
+    origin(origin, callback) {
+      // Allow same-origin/non-browser callers (curl, health checks) that send no Origin.
+      if (!origin) return callback(null, true);
+      if (allowedOrigins.includes(origin)) return callback(null, true);
+      // Vercel preview deployments for this project (e.g. vamp-gen-git-branch-user.vercel.app)
+      if (/^https:\/\/vamp-?gen[a-z0-9-]*\.vercel\.app$/.test(origin)) return callback(null, true);
+      return callback(new Error(`Origin not allowed by CORS: ${origin}`));
+    },
+    credentials: true,
+  })
+);
 app.use(express.json());
 app.use(cookieParser());
 

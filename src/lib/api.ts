@@ -1,7 +1,28 @@
 import type { Product } from '@/types/product';
 
-const API_ORIGIN = import.meta.env.VITE_API_URL ?? 'http://localhost:4000';
+/**
+ * API origin resolution.
+ * `VITE_API_URL` wins when provided, but an unset *or empty* value must not fall
+ * through to a relative `/api` path: the SPA rewrite would answer with index.html
+ * and the store would silently render as empty. So we pick an explicit default —
+ * the deployed API off localhost, the local server during development.
+ */
+const CONFIGURED = (import.meta.env.VITE_API_URL ?? '').trim().replace(/\/+$/, '');
+const IS_LOCAL =
+  typeof window !== 'undefined' && /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname);
+const API_ORIGIN = CONFIGURED || (IS_LOCAL ? 'http://localhost:4000' : 'https://vampgen-api.onrender.com');
 const BASE = `${API_ORIGIN}/api`;
+
+/** Parse a JSON response, failing loudly if the server returned HTML instead. */
+async function parseJSON<T>(res: Response): Promise<T> {
+  const type = res.headers.get('content-type') ?? '';
+  if (!type.includes('application/json')) {
+    throw new Error(
+      `Expected JSON from ${res.url} but received "${type || 'unknown'}" — check VITE_API_URL.`
+    );
+  }
+  return (await res.json()) as T;
+}
 
 export interface World {
   slug: string;
@@ -81,7 +102,7 @@ async function getJSON<T>(path: string): Promise<T> {
     const body = (await res.json().catch(() => null)) as { error?: string } | null;
     throw new Error(body?.error ?? `Request failed (${res.status})`);
   }
-  return (await res.json()) as T;
+  return parseJSON<T>(res);
 }
 
 async function postJSON<T>(path: string, body: unknown): Promise<T> {
@@ -95,7 +116,7 @@ async function postJSON<T>(path: string, body: unknown): Promise<T> {
     const errBody = (await res.json().catch(() => null)) as { error?: string } | null;
     throw new Error(errBody?.error ?? `Request failed (${res.status})`);
   }
-  return (await res.json()) as T;
+  return parseJSON<T>(res);
 }
 
 export const api = {
