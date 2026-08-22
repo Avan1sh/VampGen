@@ -97,6 +97,17 @@
   }
 }
 
+@layer utilities {
+  /* Horizontal carousels scroll natively but shouldn't show a scrollbar. */
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Smooth scrollbar styling */
 @layer base {
   /* The page scrollbar is replaced by <ScrollProgress />. Inner scroll areas

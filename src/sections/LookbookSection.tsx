@@ -2,12 +2,14 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { motion, useScroll, useTransform } from 'framer-motion';
 import { lookbookProducts } from '@/data/products';
+import { useIsDesktop } from '@/hooks/useMediaQuery';
 import { formatPrice, type Product } from '@/types/product';
 
 export default function LookbookSection() {
   const containerRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [distance, setDistance] = useState(0);
+  const isDesktop = useIsDesktop();
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -18,21 +20,25 @@ export default function LookbookSection() {
   const x = useTransform(scrollYProgress, [0, 1], [0, -distance]);
 
   // Measure the real overflow so the scroll-driven effect is correct at any
-  // screen width (phone, laptop or ultra-wide) — no breakpoint fallback.
+  // desktop width. On touch devices the track scrolls natively instead, so the
+  // container must not reserve extra vertical space for a hijacked scroll.
   useLayoutEffect(() => {
     const measure = () => {
       const track = trackRef.current;
-      if (!track) return;
+      if (!track || !isDesktop) {
+        setDistance(0);
+        return;
+      }
       setDistance(Math.max(0, track.scrollWidth - window.innerWidth));
     };
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
-  }, []);
+  }, [isDesktop]);
 
   return (
-    <section id="lookbook" className="relative bg-void">
-      {/* Section Header - Vertical on left edge */}
+    <section id="lookbook" className="relative bg-void py-12 lg:py-0">
+      {/* Section Header — vertical on desktop, a plain heading on phones */}
       <div className="hidden lg:flex absolute left-6 top-1/2 -translate-y-1/2 z-20 flex-col items-center gap-2">
         <span className="font-inter text-xs text-white/30 tracking-[0.2em] uppercase">01</span>
         <span
@@ -43,13 +49,33 @@ export default function LookbookSection() {
         </span>
       </div>
 
-      {/* Tall container drives the scroll; the track is pinned and slides sideways */}
-      <div ref={containerRef} className="relative" style={{ height: `calc(100vh + ${distance}px)` }}>
-        <div className="sticky top-0 h-screen overflow-hidden flex items-center">
+      <div className="lg:hidden px-4 mb-5 flex items-baseline gap-3">
+        <span className="font-inter text-xs text-white/30 tracking-[0.2em] uppercase">01</span>
+        <h2 className="font-cinzel text-2xl text-ghost tracking-[0.1em] uppercase">Lookbook</h2>
+      </div>
+
+      {/*
+        Desktop: a tall container drives a pinned track that slides sideways.
+        Touch: that scroll-hijack costs ~3 screens of vertical scrolling and
+        fights native gestures, so the same track becomes a swipeable,
+        snap-aligned carousel that occupies a single screen.
+      */}
+      <div
+        ref={containerRef}
+        className="relative"
+        style={isDesktop ? { height: `calc(100vh + ${distance}px)` } : undefined}
+      >
+        <div
+          className={
+            isDesktop
+              ? 'sticky top-0 h-screen overflow-hidden flex items-center'
+              : 'overflow-x-auto snap-x snap-mandatory scrollbar-none'
+          }
+        >
           <motion.div
             ref={trackRef}
-            style={{ x }}
-            className="flex gap-6 px-6 lg:px-24 will-change-transform"
+            style={isDesktop ? { x } : undefined}
+            className="flex gap-3 sm:gap-6 px-4 sm:px-6 lg:px-24 will-change-transform"
           >
             {lookbookProducts.map((product) => (
               <LookbookCard key={product.id} product={product} />
@@ -65,7 +91,7 @@ function LookbookCard({ product }: { product: Product }) {
   return (
     <Link
       to={`/product/${product.id}`}
-      className="group relative block flex-shrink-0 w-[280px] lg:w-[320px] h-[65vh] lg:h-[70vh] border border-white/[0.08] overflow-hidden"
+      className="group relative block flex-shrink-0 snap-start w-[240px] sm:w-[280px] lg:w-[320px] h-[46vh] sm:h-[60vh] lg:h-[70vh] border border-white/[0.08] overflow-hidden"
     >
       {/* Image */}
       <div className="absolute inset-0 overflow-hidden">
