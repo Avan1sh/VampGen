@@ -72,7 +72,7 @@ function LookbookCard({ product }: { product: Product }) {
         <img
           src={product.images[0]}
           alt={product.name}
-          className="w-full h-full object-cover grayscale-[40%] group-hover:grayscale-0 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03]"
+          className="w-full h-full object-cover grayscale-[40%] group-hover:grayscale-0 transition-all duration-700 ease-gothic group-hover:scale-[1.03]"
           loading="lazy"
         />
         {/* Red tint overlay on hover */}
@@ -88,7 +88,7 @@ function LookbookCard({ product }: { product: Product }) {
       </div>
 
       {/* Red bottom line on hover */}
-      <div className="absolute bottom-0 left-0 h-0.5 bg-blood w-0 group-hover:w-full transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]" />
+      <div className="absolute bottom-0 left-0 h-0.5 bg-blood w-0 group-hover:w-full transition-all duration-500 ease-gothic" />
     </Link>
   );
 }

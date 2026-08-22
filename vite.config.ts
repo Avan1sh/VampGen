@@ -10,6 +10,19 @@ export default defineConfig({
   server: {
     port: 3000,
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // Split rarely-changing vendors into their own chunks: they download in
+        // parallel and stay cached across deploys that only touch app code.
+        manualChunks: {
+          react: ['react', 'react-dom', 'react-router'],
+          motion: ['framer-motion'],
+          scroll: ['gsap', 'lenis'],
+        },
+      },
+    },
+  },
   resolve: {
     // Ensure a single copy of React across the app and pre-bundled deps
     // (react-router, sonner, next-themes) to avoid "Invalid hook call".

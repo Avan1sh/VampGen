@@ -55,6 +55,11 @@ module.exports = {
         cinzel: ['Cinzel', 'serif'],
         inter: ['Inter', 'sans-serif'],
       },
+      transitionTimingFunction: {
+        // VAMPGEN's signature easing — a slow, cinematic settle used across
+        // hovers and reveals. Named so it reads as a design token (`ease-gothic`).
+        gothic: 'cubic-bezier(0.16, 1, 0.3, 1)',
+      },
       borderRadius: {
         xl: "calc(var(--radius) + 4px)",
         lg: "var(--radius)",

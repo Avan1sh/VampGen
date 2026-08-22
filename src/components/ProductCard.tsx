@@ -45,7 +45,7 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
           src={product.images[0]}
           alt={product.name}
           loading="lazy"
-          className="w-full h-72 lg:h-80 object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
+          className="w-full h-72 lg:h-80 object-cover transition-transform duration-700 ease-gothic group-hover:scale-105"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-crypt via-transparent to-transparent" />
         {product.badge && (
@@ -60,7 +60,7 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
           {product.category}
         </span>
         <h3 className="font-inter font-semibold text-ghost mt-1 text-lg">{product.name}</h3>
-        <div className="mt-2 w-8 h-px bg-blood group-hover:w-16 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]" />
+        <div className="mt-2 w-8 h-px bg-blood group-hover:w-16 transition-all duration-500 ease-gothic" />
 
         <div className="mt-3 flex items-center gap-3">
           <span className="font-inter text-lg text-white/90 font-bold">{formatPrice(product.price)}</span>
@@ -74,7 +74,7 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
 
         <button
           onClick={() => addItem(product, { size: defaultSize, color: product.colors[0]?.name })}
-          className="relative z-20 mt-4 w-full opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] bg-blood text-white rounded-full py-2.5 text-sm font-inter hover:bg-dark-blood"
+          className="relative z-20 mt-4 w-full opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 ease-gothic bg-blood text-white rounded-full py-2.5 text-sm font-inter hover:bg-dark-blood"
         >
           Add to Bag
         </button>

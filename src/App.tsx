@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route } from 'react-router';
 import { useSmoothScroll } from '@/hooks/useSmoothScroll';
 import { Toaster } from '@/components/ui/sonner';
@@ -5,17 +6,31 @@ import Navbar from '@/components/Navbar';
 import CustomCursor from '@/components/CustomCursor';
 import FilmGrainOverlay from '@/components/FilmGrainOverlay';
 import Footer from '@/components/Footer';
+// The landing route stays eager so the first paint never shows a fallback.
 import HomePage from '@/pages/HomePage';
-import ShopPage from '@/pages/ShopPage';
-import WorldPage from '@/pages/WorldPage';
-import ProductDetailPage from '@/pages/ProductDetailPage';
-import CartPage from '@/pages/CartPage';
-import AuthPage from '@/pages/AuthPage';
-import AccountPage from '@/pages/AccountPage';
-import CheckoutPage from '@/pages/CheckoutPage';
-import OrderConfirmationPage from '@/pages/OrderConfirmationPage';
-import WishlistPage from '@/pages/WishlistPage';
-import NotFoundPage from '@/pages/NotFoundPage';
+
+// Secondary routes are split into their own chunks and fetched on navigation,
+// keeping the initial download to the homepage's code only.
+const ShopPage = lazy(() => import('@/pages/ShopPage'));
+const WorldPage = lazy(() => import('@/pages/WorldPage'));
+const ProductDetailPage = lazy(() => import('@/pages/ProductDetailPage'));
+const CartPage = lazy(() => import('@/pages/CartPage'));
+const AuthPage = lazy(() => import('@/pages/AuthPage'));
+const AccountPage = lazy(() => import('@/pages/AccountPage'));
+const CheckoutPage = lazy(() => import('@/pages/CheckoutPage'));
+const OrderConfirmationPage = lazy(() => import('@/pages/OrderConfirmationPage'));
+const WishlistPage = lazy(() => import('@/pages/WishlistPage'));
+const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
+
+/** Shown only while a route chunk is in flight — deliberately quiet. */
+function RouteFallback() {
+  return (
+    <div className="min-h-screen bg-void flex items-center justify-center">
+      <span className="sr-only">Loading</span>
+      <div className="w-8 h-8 rounded-full border border-blood/30 border-t-blood animate-spin" />
+    </div>
+  );
+}
 
 export default function App() {
   useSmoothScroll();
@@ -26,19 +41,21 @@ export default function App() {
       <FilmGrainOverlay />
       <Navbar />
 
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/shop" element={<ShopPage />} />
-        <Route path="/world/:slug" element={<WorldPage />} />
-        <Route path="/product/:slug" element={<ProductDetailPage />} />
-        <Route path="/cart" element={<CartPage />} />
-        <Route path="/login" element={<AuthPage />} />
-        <Route path="/account" element={<AccountPage />} />
-        <Route path="/checkout" element={<CheckoutPage />} />
-        <Route path="/order/:id" element={<OrderConfirmationPage />} />
-        <Route path="/wishlist" element={<WishlistPage />} />
-        <Route path="*" element={<NotFoundPage />} />
-      </Routes>
+      <Suspense fallback={<RouteFallback />}>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/shop" element={<ShopPage />} />
+          <Route path="/world/:slug" element={<WorldPage />} />
+          <Route path="/product/:slug" element={<ProductDetailPage />} />
+          <Route path="/cart" element={<CartPage />} />
+          <Route path="/login" element={<AuthPage />} />
+          <Route path="/account" element={<AccountPage />} />
+          <Route path="/checkout" element={<CheckoutPage />} />
+          <Route path="/order/:id" element={<OrderConfirmationPage />} />
+          <Route path="/wishlist" element={<WishlistPage />} />
+          <Route path="*" element={<NotFoundPage />} />
+        </Routes>
+      </Suspense>
 
       <Footer />
       <Toaster position="bottom-right" />

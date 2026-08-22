@@ -86,7 +86,7 @@ function CategoryCard({ world }: { world: World }) {
           <img
             src={world.image}
             alt={world.name}
-            className="w-full h-full object-cover grayscale-[60%] brightness-[0.4] group-hover:grayscale-0 group-hover:brightness-[0.7] transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02]"
+            className="w-full h-full object-cover grayscale-[60%] brightness-[0.4] group-hover:grayscale-0 group-hover:brightness-[0.7] transition-all duration-700 ease-gothic group-hover:scale-[1.02]"
             loading="lazy"
           />
         </div>
