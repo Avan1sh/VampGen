@@ -24,8 +24,11 @@ export default function GoogleSignInButton({
   onCredential: (credential: string) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  // Keep the latest callback without re-running the GSI setup effect.
   const cb = useRef(onCredential);
-  cb.current = onCredential;
+  useEffect(() => {
+    cb.current = onCredential;
+  }, [onCredential]);
 
   useEffect(() => {
     if (!CLIENT_ID) return;

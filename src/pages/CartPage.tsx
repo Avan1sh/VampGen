@@ -3,13 +3,12 @@ import { motion } from 'framer-motion';
 import { Minus, Plus, Trash2, ShoppingBag, ArrowLeft } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
 import { formatPrice } from '@/types/product';
-
-const FREE_SHIPPING_THRESHOLD = 99;
+import { calcShipping, amountToFreeShipping } from '@/lib/shipping';
 
 export default function CartPage() {
   const { items, subtotal, totalItems, updateQuantity, removeItem, clearCart } = useCart();
 
-  const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_THRESHOLD ? 0 : 9.99;
+  const shipping = calcShipping(subtotal);
   const total = subtotal + shipping;
 
   return (
@@ -159,7 +158,7 @@ export default function CartPage() {
                 </div>
                 {shipping > 0 && (
                   <p className="text-xs text-smoke">
-                    Add {formatPrice(FREE_SHIPPING_THRESHOLD - subtotal)} more for free shipping.
+                    Add {formatPrice(amountToFreeShipping(subtotal))} more for free shipping.
                   </p>
                 )}
                 <div className="h-px bg-white/10 my-2" />

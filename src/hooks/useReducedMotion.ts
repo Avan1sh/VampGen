@@ -1,16 +1,18 @@
-import { useState, useEffect } from 'react';
+import { useSyncExternalStore } from 'react';
 
-export function useReducedMotion() {
-  const [prefersReduced, setPrefersReduced] = useState(false);
+const QUERY = '(prefers-reduced-motion: reduce)';
 
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setPrefersReduced(mediaQuery.matches);
+function subscribe(onChange: () => void) {
+  const mq = window.matchMedia(QUERY);
+  mq.addEventListener('change', onChange);
+  return () => mq.removeEventListener('change', onChange);
+}
 
-    const handler = (e: MediaQueryListEvent) => setPrefersReduced(e.matches);
-    mediaQuery.addEventListener('change', handler);
-    return () => mediaQuery.removeEventListener('change', handler);
-  }, []);
+const getSnapshot = () => window.matchMedia(QUERY).matches;
+// Assume motion is fine during SSR/prerender; the client corrects on hydration.
+const getServerSnapshot = () => false;
 
-  return prefersReduced;
+/** Tracks the user's reduced-motion preference, reacting to changes live. */
+export function useReducedMotion(): boolean {
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 }

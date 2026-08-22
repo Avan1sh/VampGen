@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Search, X } from 'lucide-react';
@@ -17,19 +17,19 @@ export default function SearchOverlay({ open, onClose }: { open: boolean; onClos
     return () => clearTimeout(t);
   }, [term]);
 
-  // reset on close
-  useEffect(() => {
-    if (!open) {
-      setTerm('');
-      setDebounced('');
-    }
-  }, [open]);
+  // Clear the query as part of closing, rather than reacting to `open` after
+  // the fact — every close path runs through here.
+  const close = useCallback(() => {
+    setTerm('');
+    setDebounced('');
+    onClose();
+  }, [onClose]);
 
   // escape to close + lock scroll
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') close();
     };
     window.addEventListener('keydown', onKey);
     document.body.style.overflow = 'hidden';
@@ -37,7 +37,7 @@ export default function SearchOverlay({ open, onClose }: { open: boolean; onClos
       window.removeEventListener('keydown', onKey);
       document.body.style.overflow = '';
     };
-  }, [open, onClose]);
+  }, [open, close]);
 
   const { data: results, isFetching } = useQuery({
     queryKey: ['search', debounced],
@@ -46,7 +46,7 @@ export default function SearchOverlay({ open, onClose }: { open: boolean; onClos
   });
 
   const go = (slug: string) => {
-    onClose();
+    close();
     navigate(`/product/${slug}`);
   };
 
@@ -59,7 +59,7 @@ export default function SearchOverlay({ open, onClose }: { open: boolean; onClos
           exit={{ opacity: 0 }}
           transition={{ duration: 0.25 }}
           className="fixed inset-0 z-[60] bg-black/95 backdrop-blur-xl"
-          onClick={onClose}
+          onClick={close}
         >
           <div className="max-w-2xl mx-auto pt-28 px-6" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center gap-3 border-b border-white/15 pb-4">
@@ -71,7 +71,7 @@ export default function SearchOverlay({ open, onClose }: { open: boolean; onClos
                 placeholder="Search the darkness…"
                 className="flex-1 bg-transparent font-cinzel text-2xl text-ghost placeholder:text-smoke focus:outline-none"
               />
-              <button onClick={onClose} aria-label="Close search" className="text-mist hover:text-ghost transition-colors">
+              <button onClick={close} aria-label="Close search" className="text-mist hover:text-ghost transition-colors">
                 <X className="w-6 h-6" />
               </button>
             </div>

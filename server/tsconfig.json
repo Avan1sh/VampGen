@@ -10,7 +10,13 @@
     "skipLibCheck": true,
     "resolveJsonModule": true,
     "noEmit": true,
-    "forceConsistentCasingInFileNames": true
+    "forceConsistentCasingInFileNames": true,
+    // The seed script imports the web app's catalog as the single source of
+    // truth, so the web `@/*` alias must resolve here too. (Paths resolve
+    // relative to this file; `baseUrl` is deprecated in TS 6.)
+    "paths": {
+      "@/*": ["../src/*"]
+    }
   },
   "include": ["src/**/*", "prisma/**/*"]
 }

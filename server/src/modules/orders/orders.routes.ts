@@ -4,11 +4,9 @@ import { prisma } from '../../lib/prisma';
 import { optionalAuth, requireAuth } from '../../middleware/auth';
 import { HttpError } from '../../middleware/error';
 import { serializeOrder } from '../../serializers/order';
+import { shippingFor } from '../../lib/pricing';
 
 const router = Router();
-
-const FREE_SHIPPING_CENTS = 9900; // $99
-const FLAT_SHIPPING_CENTS = 999; // $9.99
 
 const addressSchema = z.object({
   fullName: z.string().min(1, 'Name is required').max(100),
@@ -84,7 +82,7 @@ router.post('/', optionalAuth, async (req, res) => {
       });
     }
 
-    const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING_CENTS ? 0 : FLAT_SHIPPING_CENTS;
+    const shipping = shippingFor(subtotal);
     const total = subtotal + shipping;
 
     return tx.order.create({

@@ -8,11 +8,10 @@ import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
 import { formatPrice } from '@/types/product';
+import { calcShipping } from '@/lib/shipping';
 
 const inputClass =
   'w-full bg-void border border-white/15 rounded-md px-4 py-3 font-inter text-sm text-ghost placeholder:text-smoke focus:outline-none focus:border-blood/60 transition-colors';
-
-const FREE_SHIPPING = 99;
 
 export default function CheckoutPage() {
   const { items, subtotal, clearCart } = useCart();
@@ -41,7 +40,7 @@ export default function CheckoutPage() {
     window.scrollTo({ top: 0, behavior: 'auto' });
   }, []);
 
-  const shipping = subtotal === 0 || subtotal >= FREE_SHIPPING ? 0 : 9.99;
+  const shipping = calcShipping(subtotal);
   const total = subtotal + shipping;
 
   if (items.length === 0) {
