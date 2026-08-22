@@ -27,6 +27,17 @@ describe('serializeReview', () => {
   it('keeps the verified-purchase flag', () => {
     expect(serializeReview(review({ verified: false })).verified).toBe(false);
   });
+
+  it('marks a review as the viewer’s own only for its author', () => {
+    expect(serializeReview(review(), 'u1').isMine).toBe(true);
+    expect(serializeReview(review(), 'someone-else').isMine).toBe(false);
+  });
+
+  it('never marks reviews as editable for signed-out visitors', () => {
+    expect(serializeReview(review()).isMine).toBe(false);
+    expect(serializeReview(review(), null).isMine).toBe(false);
+    expect(serializeReview(review(), '').isMine).toBe(false);
+  });
 });
 
 describe('summarizeRatings', () => {

@@ -8,14 +8,19 @@ export interface ReviewWithAuthor {
   user: { name: string; avatarUrl: string | null };
 }
 
-/** Public shape of a review — never exposes the author's email or id. */
-export function serializeReview(r: ReviewWithAuthor) {
+/**
+ * Public shape of a review — never exposes the author's email or id.
+ * `isMine` tells the UI which reviews the current viewer may edit or delete;
+ * the server re-checks ownership on every write regardless.
+ */
+export function serializeReview(r: ReviewWithAuthor, viewerId?: string | null) {
   return {
     id: r.id,
     rating: r.rating,
     body: r.body,
     verified: r.verified,
     createdAt: r.createdAt.toISOString(),
+    isMine: Boolean(viewerId) && r.userId === viewerId,
     author: {
       name: r.user.name,
       avatarUrl: r.user.avatarUrl,

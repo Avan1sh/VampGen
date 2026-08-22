@@ -2,15 +2,19 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
-import { BadgeCheck, Trash2 } from 'lucide-react';
+import { BadgeCheck, Pencil, Trash2, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { StarRating, StarInput } from '@/components/StarRating';
 import { useAuth } from '@/context/AuthContext';
-import { api, type ReviewsResponse } from '@/lib/api';
+import { api, type Review } from '@/lib/api';
+
+const inputClass =
+  'w-full bg-void border border-white/15 rounded-md px-4 py-3 font-inter text-sm text-ghost placeholder:text-smoke focus:outline-none focus:border-blood/60 transition-colors';
 
 export default function ProductReviews({ slug }: { slug: string }) {
   const { user } = useAuth();
   const qc = useQueryClient();
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const { data, isLoading } = useQuery({
     queryKey: ['reviews', slug],
@@ -24,7 +28,7 @@ export default function ProductReviews({ slug }: { slug: string }) {
   };
 
   const remove = useMutation({
-    mutationFn: () => api.deleteReview(slug),
+    mutationFn: (reviewId: string) => api.deleteReview(slug, reviewId),
     onSuccess: () => {
       toast.success('Your review was removed');
       invalidate();
@@ -36,7 +40,6 @@ export default function ProductReviews({ slug }: { slug: string }) {
 
   const summary = data?.summary;
   const reviews = data?.reviews ?? [];
-  const hasMine = Boolean(data?.myReviewId);
 
   return (
     <section className="mt-24" id="reviews">
@@ -64,56 +67,39 @@ export default function ProductReviews({ slug }: { slug: string }) {
             </p>
           ) : (
             <ul className="space-y-5">
-              {reviews.map((r, i) => (
-                <motion.li
-                  key={r.id}
-                  initial={{ opacity: 0, y: 16 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4, delay: Math.min(i, 4) * 0.05 }}
-                  className="border border-white/10 rounded-lg p-5 bg-crypt"
-                >
-                  <div className="flex items-start justify-between gap-4">
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-inter text-ghost text-sm">{r.author.name}</span>
-                        {r.verified && (
-                          <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.15em] text-ember border border-blood/40 rounded-full px-2 py-0.5">
-                            <BadgeCheck className="w-3 h-3" /> Verified purchase
-                          </span>
-                        )}
-                      </div>
-                      <div className="mt-2 flex items-center gap-2">
-                        <StarRating value={r.rating} size="sm" />
-                        <time className="font-inter text-xs text-smoke" dateTime={r.createdAt}>
-                          {new Date(r.createdAt).toLocaleDateString(undefined, {
-                            year: 'numeric',
-                            month: 'short',
-                            day: 'numeric',
-                          })}
-                        </time>
-                      </div>
-                    </div>
-                  </div>
-
-                  <p className="mt-3 font-inter text-sm text-white/60 leading-relaxed whitespace-pre-line">
-                    {r.body}
-                  </p>
-                </motion.li>
-              ))}
+              {reviews.map((r, i) =>
+                editingId === r.id ? (
+                  <li key={r.id}>
+                    <ReviewForm
+                      slug={slug}
+                      existing={r}
+                      heading="Edit your review"
+                      onDone={() => {
+                        setEditingId(null);
+                        invalidate();
+                      }}
+                      onCancel={() => setEditingId(null)}
+                    />
+                  </li>
+                ) : (
+                  <ReviewCard
+                    key={r.id}
+                    review={r}
+                    index={i}
+                    onEdit={() => setEditingId(r.id)}
+                    onDelete={() => remove.mutate(r.id)}
+                    deleting={remove.isPending && remove.variables === r.id}
+                  />
+                )
+              )}
             </ul>
           )}
         </div>
 
-        {/* Form */}
+        {/* Always "write a new review" — editing happens on the review itself. */}
         <aside className="lg:sticky lg:top-28 h-fit">
           {user ? (
-            <ReviewForm
-              slug={slug}
-              existing={hasMine ? reviews.find((r) => r.author.name === user.name) : undefined}
-              onSaved={invalidate}
-              onDelete={hasMine ? () => remove.mutate() : undefined}
-              deleting={remove.isPending}
-            />
+            <ReviewForm key="new" slug={slug} heading="Write a review" onDone={invalidate} resetOnSave />
           ) : (
             <div className="border border-white/10 rounded-lg p-6 bg-crypt text-center">
               <p className="font-inter text-sm text-mist">Sign in to share your thoughts.</p>
@@ -131,27 +117,108 @@ export default function ProductReviews({ slug }: { slug: string }) {
   );
 }
 
-function ReviewForm({
-  slug,
-  existing,
-  onSaved,
+function ReviewCard({
+  review: r,
+  index,
+  onEdit,
   onDelete,
   deleting,
 }: {
+  review: Review;
+  index: number;
+  onEdit: () => void;
+  onDelete: () => void;
+  deleting: boolean;
+}) {
+  return (
+    <motion.li
+      initial={{ opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.4, delay: Math.min(index, 4) * 0.05 }}
+      className="group/review relative border border-white/10 rounded-lg p-5 bg-crypt"
+    >
+      <div className="flex items-center gap-2 flex-wrap pr-20">
+        <span className="font-inter text-ghost text-sm">{r.author.name}</span>
+        {r.verified && (
+          <span className="inline-flex items-center gap-1 text-[10px] uppercase tracking-[0.15em] text-ember border border-blood/40 rounded-full px-2 py-0.5">
+            <BadgeCheck className="w-3 h-3" /> Verified purchase
+          </span>
+        )}
+      </div>
+
+      <div className="mt-2 flex items-center gap-2">
+        <StarRating value={r.rating} size="sm" />
+        <time className="font-inter text-xs text-smoke" dateTime={r.createdAt}>
+          {new Date(r.createdAt).toLocaleDateString(undefined, {
+            year: 'numeric',
+            month: 'short',
+            day: 'numeric',
+          })}
+        </time>
+      </div>
+
+      <p className="mt-3 font-inter text-sm text-white/60 leading-relaxed whitespace-pre-line">
+        {r.body}
+      </p>
+
+      {/* Author-only controls: revealed on hover, and on keyboard focus. */}
+      {r.isMine && (
+        <div className="absolute top-4 right-4 flex items-center gap-1 opacity-0 group-hover/review:opacity-100 focus-within:opacity-100 transition-opacity duration-300">
+          <button
+            type="button"
+            onClick={onEdit}
+            aria-label="Edit your review"
+            title="Edit"
+            className="p-2 rounded-full text-mist hover:text-ghost hover:bg-white/5 transition-colors"
+          >
+            <Pencil className="w-4 h-4" />
+          </button>
+          <button
+            type="button"
+            onClick={onDelete}
+            disabled={deleting}
+            aria-label="Delete your review"
+            title="Delete"
+            className="p-2 rounded-full text-mist hover:text-blood hover:bg-white/5 transition-colors disabled:opacity-50"
+          >
+            <Trash2 className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+    </motion.li>
+  );
+}
+
+function ReviewForm({
+  slug,
+  existing,
+  heading,
+  onDone,
+  onCancel,
+  resetOnSave = false,
+}: {
   slug: string;
-  existing?: ReviewsResponse['reviews'][number];
-  onSaved: () => void;
-  onDelete?: () => void;
-  deleting?: boolean;
+  existing?: Review;
+  heading: string;
+  onDone: () => void;
+  onCancel?: () => void;
+  resetOnSave?: boolean;
 }) {
   const [rating, setRating] = useState(existing?.rating ?? 0);
   const [body, setBody] = useState(existing?.body ?? '');
 
   const save = useMutation({
-    mutationFn: () => api.submitReview(slug, { rating, body }),
+    mutationFn: () =>
+      existing
+        ? api.updateReview(slug, existing.id, { rating, body })
+        : api.submitReview(slug, { rating, body }),
     onSuccess: () => {
       toast.success(existing ? 'Review updated' : 'Thank you for your review');
-      onSaved();
+      if (resetOnSave) {
+        setRating(0);
+        setBody('');
+      }
+      onDone();
     },
     onError: (e: Error) => toast.error(e.message),
   });
@@ -165,14 +232,21 @@ function ReviewForm({
     save.mutate();
   };
 
-  const inputClass =
-    'w-full bg-void border border-white/15 rounded-md px-4 py-3 font-inter text-sm text-ghost placeholder:text-smoke focus:outline-none focus:border-blood/60 transition-colors';
-
   return (
     <form onSubmit={submit} className="border border-white/10 rounded-lg p-6 bg-crypt space-y-4">
-      <h3 className="font-cinzel text-xl text-ghost">
-        {existing ? 'Edit your review' : 'Write a review'}
-      </h3>
+      <div className="flex items-center justify-between">
+        <h3 className="font-cinzel text-xl text-ghost">{heading}</h3>
+        {onCancel && (
+          <button
+            type="button"
+            onClick={onCancel}
+            aria-label="Cancel editing"
+            className="p-1.5 rounded-full text-mist hover:text-ghost hover:bg-white/5 transition-colors"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        )}
+      </div>
 
       <StarInput value={rating} onChange={setRating} disabled={save.isPending} />
 
@@ -190,19 +264,8 @@ function ReviewForm({
         disabled={save.isPending}
         className="w-full bg-blood text-white rounded-full py-3 font-inter text-sm uppercase tracking-[0.15em] hover:bg-dark-blood hover:shadow-[0_0_25px_rgba(220,38,38,0.4)] transition-all duration-300 disabled:opacity-50"
       >
-        {save.isPending ? 'Saving…' : existing ? 'Update review' : 'Submit review'}
+        {save.isPending ? 'Saving…' : existing ? 'Save changes' : 'Submit review'}
       </button>
-
-      {onDelete && (
-        <button
-          type="button"
-          onClick={onDelete}
-          disabled={deleting}
-          className="w-full inline-flex items-center justify-center gap-2 font-inter text-xs text-smoke hover:text-blood transition-colors disabled:opacity-50"
-        >
-          <Trash2 className="w-3.5 h-3.5" /> {deleting ? 'Removing…' : 'Delete my review'}
-        </button>
-      )}
     </form>
   );
 }

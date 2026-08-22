@@ -13,11 +13,16 @@ const reviewSchema = z.object({
   body: z.string().min(10, 'Tell us a little more (10 characters minimum)').max(2000),
 });
 
+const authorSelect = { user: { select: { name: true, avatarUrl: true } } };
+
 /** `mergeParams` widens params to `string | string[]`; take the first value. */
-function slugOf(req: Request): string {
-  const slug = req.params.slug;
-  return Array.isArray(slug) ? slug[0] : slug;
+function paramOf(req: Request, name: 'slug' | 'reviewId'): string {
+  const value = req.params[name];
+  return Array.isArray(value) ? value[0] : value;
 }
+
+const slugOf = (req: Request) => paramOf(req, 'slug');
+const reviewIdOf = (req: Request) => paramOf(req, 'reviewId');
 
 /** Resolve a product slug to its id, 404-ing when unknown. */
 async function productIdForSlug(slug: string): Promise<string> {
@@ -29,37 +34,43 @@ async function productIdForSlug(slug: string): Promise<string> {
 /** Has this user ever bought this product? Used to mark verified reviews. */
 async function hasPurchased(userId: string, productId: string): Promise<boolean> {
   const item = await prisma.orderItem.findFirst({
-    where: {
-      order: { userId },
-      variant: { productId },
-    },
+    where: { order: { userId }, variant: { productId } },
     select: { id: true },
   });
   return item !== null;
 }
 
+/**
+ * Load a review and assert the caller wrote it. Returns 404 rather than 403 for
+ * reviews owned by someone else, so ids can't be probed for existence.
+ */
+async function ownedReview(reviewId: string, userId: string, productId: string) {
+  const review = await prisma.review.findFirst({
+    where: { id: reviewId, userId, productId },
+    select: { id: true },
+  });
+  if (!review) throw new HttpError(404, 'Review not found');
+  return review;
+}
+
 // GET /api/products/:slug/reviews — public list plus rating summary
 router.get('/', optionalAuth, async (req, res) => {
   const productId = await productIdForSlug(slugOf(req));
+  const viewerId = req.user?.userId ?? null;
 
   const reviews = await prisma.review.findMany({
     where: { productId },
-    include: { user: { select: { name: true, avatarUrl: true } } },
-    orderBy: [{ verified: 'desc' }, { createdAt: 'desc' }],
+    include: authorSelect,
+    orderBy: [{ createdAt: 'desc' }],
   });
 
-  const summary = summarizeRatings(reviews.map((r) => r.rating));
-  const mine = req.user ? reviews.find((r) => r.userId === req.user!.userId) : undefined;
-
   res.json({
-    summary,
-    reviews: reviews.map(serializeReview),
-    // Lets the UI switch between "Write a review" and "Edit your review".
-    myReviewId: mine?.id ?? null,
+    summary: summarizeRatings(reviews.map((r) => r.rating)),
+    reviews: reviews.map((r) => serializeReview(r, viewerId)),
   });
 });
 
-// POST /api/products/:slug/reviews — create or update the signed-in user's review
+// POST /api/products/:slug/reviews — add a review (a shopper may add several)
 router.post('/', requireAuth, async (req, res) => {
   const parsed = reviewSchema.safeParse(req.body);
   if (!parsed.success) {
@@ -69,32 +80,44 @@ router.post('/', requireAuth, async (req, res) => {
 
   const productId = await productIdForSlug(slugOf(req));
   const userId = req.user!.userId;
-  const verified = await hasPurchased(userId, productId);
   const { rating, body } = parsed.data;
 
-  // Upsert keeps the one-review-per-product rule race-safe at the DB level.
-  const review = await prisma.review.upsert({
-    where: { userId_productId: { userId, productId } },
-    create: { userId, productId, rating, body, verified },
-    update: { rating, body, verified },
-    include: { user: { select: { name: true, avatarUrl: true } } },
+  const review = await prisma.review.create({
+    data: { userId, productId, rating, body, verified: await hasPurchased(userId, productId) },
+    include: authorSelect,
   });
 
-  res.status(201).json(serializeReview(review));
+  res.status(201).json(serializeReview(review, userId));
 });
 
-// DELETE /api/products/:slug/reviews — remove the signed-in user's own review
-router.delete('/', requireAuth, async (req, res) => {
+// PATCH /api/products/:slug/reviews/:reviewId — edit one of your own reviews
+router.patch('/:reviewId', requireAuth, async (req, res) => {
+  const parsed = reviewSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.issues[0]?.message ?? 'Invalid review' });
+    return;
+  }
+
   const productId = await productIdForSlug(slugOf(req));
   const userId = req.user!.userId;
+  await ownedReview(reviewIdOf(req), userId, productId);
 
-  const existing = await prisma.review.findUnique({
-    where: { userId_productId: { userId, productId } },
-    select: { id: true },
+  const review = await prisma.review.update({
+    where: { id: reviewIdOf(req) },
+    data: { rating: parsed.data.rating, body: parsed.data.body },
+    include: authorSelect,
   });
-  if (!existing) throw new HttpError(404, 'You have not reviewed this product');
 
-  await prisma.review.delete({ where: { id: existing.id } });
+  res.json(serializeReview(review, userId));
+});
+
+// DELETE /api/products/:slug/reviews/:reviewId — remove one of your own reviews
+router.delete('/:reviewId', requireAuth, async (req, res) => {
+  const productId = await productIdForSlug(slugOf(req));
+  const userId = req.user!.userId;
+  await ownedReview(reviewIdOf(req), userId, productId);
+
+  await prisma.review.delete({ where: { id: reviewIdOf(req) } });
   res.status(204).end();
 });
 
