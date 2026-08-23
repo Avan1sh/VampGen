@@ -128,11 +128,10 @@ function ProductCard({
           empty background. On phones every card is the same short tile; the
           `large` pieces only tower from `lg` up. */}
       <div
-        className={`relative flex-1 overflow-hidden ${
-          large
+        className={`relative flex-1 overflow-hidden ${large
             ? 'min-h-[16rem] sm:min-h-[22rem] lg:min-h-[28rem]'
             : 'min-h-[12rem] sm:min-h-[16rem] lg:min-h-[20rem]'
-        }`}
+          }`}
       >
         {/* Absolutely positioned so the image never contributes its intrinsic
             aspect ratio to layout — otherwise `h-full` goes indefinite and the
@@ -153,9 +152,8 @@ function ProductCard({
         </span>
 
         <h3
-          className={`font-inter font-semibold text-ghost mt-1 sm:mt-2 text-sm sm:text-lg ${
-            large ? 'lg:text-2xl' : 'lg:text-xl'
-          }`}
+          className={`font-inter font-semibold text-ghost mt-1 sm:mt-2 text-sm sm:text-lg ${large ? 'lg:text-2xl' : 'lg:text-xl'
+            }`}
         >
           {product.name}
         </h3>

@@ -91,6 +91,17 @@ export interface WishlistResponse {
   items: Product[];
 }
 
+export interface SavedAddress extends OrderAddress {
+  id: string;
+  isDefault: boolean;
+}
+
+export interface AddressBook {
+  items: SavedAddress[];
+}
+
+export type AddressInput = OrderAddress & { isDefault?: boolean };
+
 export interface WorldWithProducts extends World {
   products: Product[];
 }
@@ -271,6 +282,23 @@ export const api = {
   },
   mergeWishlist(productIds: string[]) {
     return postJSON<WishlistResponse & { merged: number }>('/wishlist/merge', { productIds });
+  },
+
+  // --- address book ---
+  addresses() {
+    return getJSON<AddressBook>('/addresses');
+  },
+  createAddress(body: AddressInput) {
+    return postJSON<AddressBook>('/addresses', body);
+  },
+  updateAddress(id: string, body: Partial<AddressInput>) {
+    return sendJSON<AddressBook>('PATCH', `/addresses/${encodeURIComponent(id)}`, body);
+  },
+  setDefaultAddress(id: string) {
+    return sendJSON<AddressBook>('PUT', `/addresses/${encodeURIComponent(id)}/default`, {});
+  },
+  deleteAddress(id: string) {
+    return sendJSON<AddressBook>('DELETE', `/addresses/${encodeURIComponent(id)}`, undefined);
   },
 
   // --- orders ---

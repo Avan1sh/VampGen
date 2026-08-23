@@ -144,6 +144,13 @@ model Order {
   items           OrderItem[]
   createdAt       DateTime    @default(now())
 
+  /// Gateway used for this order, e.g. "razorpay". Null for simulated checkout.
+  paymentProvider String?
+  /// The gateway's order id. Unique so a webhook can resolve exactly one order.
+  paymentOrderId  String?     @unique
+  /// The gateway's payment id, recorded once the charge is captured.
+  paymentId       String?
+
   @@index([userId])
 }
 

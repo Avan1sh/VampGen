@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { motion } from 'framer-motion';
 import { Check } from 'lucide-react';
+import OrderStatusTracker from '@/components/OrderStatusTracker';
 import { api } from '@/lib/api';
 import { formatPrice } from '@/types/product';
 
@@ -58,6 +59,11 @@ export default function OrderConfirmationPage() {
         </motion.div>
 
         <div className="bg-crypt border border-white/5 rounded-lg p-6 lg:p-8">
+          {/* Fulfilment tracker */}
+          <div className="mb-8 pb-8 border-b border-white/10">
+            <OrderStatusTracker status={order.status} />
+          </div>
+
           <div className="space-y-4">
             {order.items.map((i) => (
               <div key={i.id} className="flex justify-between items-start gap-4 pb-4 border-b border-white/5 last:border-0 last:pb-0">

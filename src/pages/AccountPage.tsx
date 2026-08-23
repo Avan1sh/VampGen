@@ -5,6 +5,7 @@ import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import { LogOut, Package, User as UserIcon } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import AddressBook from '@/components/AddressBook';
 import { api } from '@/lib/api';
 import { formatPrice } from '@/types/product';
 
@@ -124,6 +125,10 @@ export default function AccountPage() {
               </>
             )}
           </div>
+        </div>
+
+        <div className="mt-10">
+          <AddressBook />
         </div>
 
         <button

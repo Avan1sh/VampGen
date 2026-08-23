@@ -1,12 +1,19 @@
-import { Router } from 'express';
+import { Router, type Request } from 'express';
 import { z } from 'zod';
 import { prisma } from '../../lib/prisma';
 import { optionalAuth, requireAuth } from '../../middleware/auth';
 import { HttpError } from '../../middleware/error';
 import { serializeOrder } from '../../serializers/order';
 import { shippingFor } from '../../lib/pricing';
+import { ORDER_STATUSES, canTransition, isOrderStatus } from '../../lib/orderStatus';
 
 const router = Router();
+
+/** Express 5 types multi-segment route params as `string | string[]`. */
+function orderIdOf(req: Request): string {
+  const id = req.params.id;
+  return Array.isArray(id) ? id[0] : id;
+}
 
 const addressSchema = z.object({
   fullName: z.string().min(1, 'Name is required').max(100),
@@ -125,6 +132,47 @@ router.get('/:id', async (req, res) => {
     return;
   }
   res.json(serializeOrder(order));
+});
+
+/**
+ * PATCH /api/orders/:id/status — advance an order through fulfilment.
+ *
+ * Staff-only: shoppers must not be able to mark their own parcel delivered.
+ * Transitions are validated so an order can only move forward through the
+ * lifecycle, never backwards or out of a terminal state.
+ */
+router.patch('/:id/status', requireAuth, async (req, res) => {
+  if (req.user!.role !== 'ADMIN') {
+    throw new HttpError(403, 'Only staff can update order status');
+  }
+
+  const next = (req.body as { status?: unknown })?.status;
+  if (!isOrderStatus(next)) {
+    res.status(400).json({ error: `Status must be one of: ${ORDER_STATUSES.join(', ')}` });
+    return;
+  }
+
+  const order = await prisma.order.findUnique({
+    where: { id: orderIdOf(req) },
+    select: { status: true },
+  });
+  if (!order) throw new HttpError(404, 'Order not found');
+
+  const current = isOrderStatus(order.status) ? order.status : 'PENDING';
+  if (current === next) {
+    res.status(400).json({ error: `Order is already ${next}` });
+    return;
+  }
+  if (!canTransition(current, next)) {
+    throw new HttpError(409, `Cannot move an order from ${current} to ${next}`);
+  }
+
+  const updated = await prisma.order.update({
+    where: { id: orderIdOf(req) },
+    data: { status: next },
+    include: { items: true },
+  });
+  res.json(serializeOrder(updated));
 });
 
 export default router;
