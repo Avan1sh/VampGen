@@ -5,6 +5,7 @@ import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { StarRating } from '@/components/StarRating';
 import { formatPrice, discountPercent, type Product } from '@/types/product';
+import ResponsiveImage from '@/components/ResponsiveImage';
 
 /**
  * Reusable product grid card. A stretched-link overlay navigates to the PDP,
@@ -42,11 +43,11 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
       </button>
 
       <div className="relative overflow-hidden">
-        <img
+        <ResponsiveImage
           src={product.images[0]}
           alt={product.name}
-          loading="lazy"
           className="w-full h-72 lg:h-80 object-cover transition-transform duration-700 ease-gothic group-hover:scale-105"
+          sizes="(min-width: 1024px) 300px, (min-width: 640px) 50vw, 100vw"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-crypt via-transparent to-transparent" />
         {product.badge && (

@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { Link } from 'react-router';
 import { motion, useInView } from 'framer-motion';
 import { worlds, type World } from '@/data/products';
+import ResponsiveImage from '@/components/ResponsiveImage';
 
 const titleLetters = 'SHOP BY WORLD'.split('');
 
@@ -85,11 +86,11 @@ function CategoryCard({ world }: { world: World }) {
       >
         {/* Background Image */}
         <div className="absolute inset-0">
-          <img
+          <ResponsiveImage
             src={world.image}
             alt={world.name}
             className="w-full h-full object-cover grayscale-[60%] brightness-[0.4] group-hover:grayscale-0 group-hover:brightness-[0.7] transition-all duration-700 ease-gothic group-hover:scale-[1.02]"
-            loading="lazy"
+            sizes="(min-width: 1024px) 286px, 50vw"
           />
         </div>
 

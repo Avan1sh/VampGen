@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { motion, useScroll, useTransform, useInView } from 'framer-motion';
 import { useCart } from '@/context/CartContext';
 import { getProduct } from '@/data/products';
+import ResponsiveImage from '@/components/ResponsiveImage';
 
 const editorialProduct = getProduct('midnight-velvet-coat')!;
 
@@ -41,11 +42,11 @@ export default function EditorialShowcaseSection() {
         {/* Left - Hero Image */}
         <div className="relative h-[50vh] lg:h-auto overflow-hidden">
           <motion.div style={{ y: imageY }} className="absolute inset-0 lg:h-[120%]">
-            <img
+            <ResponsiveImage
               src="/images/editorial-midnight-coat.jpg"
               alt="Model wearing Midnight Velvet Coat in dramatic chiaroscuro lighting"
               className="w-full h-full object-cover"
-              loading="lazy"
+              sizes="(min-width: 1024px) 50vw, 100vw"
             />
           </motion.div>
           {/* Grain overlay */}

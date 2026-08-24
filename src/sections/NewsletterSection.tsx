@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { motion, useInView } from 'framer-motion';
+import ResponsiveImage from '@/components/ResponsiveImage';
 
 const titleLetters = 'JOIN THE COVEN'.split('');
 
@@ -28,11 +29,11 @@ export default function NewsletterSection() {
     >
       {/* Background Image */}
       <div className="absolute inset-0">
-        <img
+        <ResponsiveImage
           src="/images/newsletter-bg.jpg"
           alt="Foggy graveyard at dawn with distant red neon glow"
           className="w-full h-full object-cover"
-          loading="lazy"
+          sizes="100vw"
         />
         {/* Dark overlay */}
         <div className="absolute inset-0 bg-black/60" />

@@ -1,0 +1,516 @@
+{
+  "/images/editorial-midnight-coat.jpg": {
+    "width": 864,
+    "height": 1184,
+    "widths": [
+      400,
+      800
+    ],
+    "formats": {
+      "avif": [
+        {
+          "w": 400,
+          "src": "/images/opt/editorial-midnight-coat-400.avif"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/editorial-midnight-coat-800.avif"
+        }
+      ],
+      "webp": [
+        {
+          "w": 400,
+          "src": "/images/opt/editorial-midnight-coat-400.webp"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/editorial-midnight-coat-800.webp"
+        }
+      ]
+    },
+    "lqip": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAACwAwCdASoQABYAPxFysVAsJqSisAgBgCIJZwC7ACHfM40VPO4VAAD+7pN7oY8oqAzgpYDYccAaQAAA"
+  },
+  "/images/featured-leather-jacket.jpg": {
+    "width": 864,
+    "height": 1184,
+    "widths": [
+      400,
+      800
+    ],
+    "formats": {
+      "avif": [
+        {
+          "w": 400,
+          "src": "/images/opt/featured-leather-jacket-400.avif"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/featured-leather-jacket-800.avif"
+        }
+      ],
+      "webp": [
+        {
+          "w": 400,
+          "src": "/images/opt/featured-leather-jacket-400.webp"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/featured-leather-jacket-800.webp"
+        }
+      ]
+    },
+    "lqip": "data:image/webp;base64,UklGRmAAAABXRUJQVlA4IFQAAADQAwCdASoQABYAPxFysFAsJqSisAgBgCIJQBYdggJ8+iP94TshOAAA/uXrg3WdXRq2YtI/j+IdvJco5ssXwZIf3aqpkkhUzS8SO+4CuG72R9BjAAA="
+  },
+  "/images/featured-shadow-corset.jpg": {
+    "width": 864,
+    "height": 1184,
+    "widths": [
+      400,
+      800
+    ],
+    "formats": {
+      "avif": [
+        {
+          "w": 400,
+          "src": "/images/opt/featured-shadow-corset-400.avif"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/featured-shadow-corset-800.avif"
+        }
+      ],
+      "webp": [
+        {
+          "w": 400,
+          "src": "/images/opt/featured-shadow-corset-400.webp"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/featured-shadow-corset-800.webp"
+        }
+      ]
+    },
+    "lqip": "data:image/webp;base64,UklGRkYAAABXRUJQVlA4IDoAAAAwAwCdASoQABYAPxFwsFAsJiSmsAgBgCIJaQAASoLvq02yAP7o8Rm7KPOtZPcigWPieSF2EbipVwAA"
+  },
+  "/images/featured-vampire-necklace.jpg": {
+    "width": 1024,
+    "height": 1024,
+    "widths": [
+      400,
+      800
+    ],
+    "formats": {
+      "avif": [
+        {
+          "w": 400,
+          "src": "/images/opt/featured-vampire-necklace-400.avif"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/featured-vampire-necklace-800.avif"
+        }
+      ],
+      "webp": [
+        {
+          "w": 400,
+          "src": "/images/opt/featured-vampire-necklace-400.webp"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/featured-vampire-necklace-800.webp"
+        }
+      ]
+    },
+    "lqip": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAADwAQCdASoQABAABABoJYwC7ACZ+NZB6MAA/uaZM981nK9DdSwkn6K4JZmmf5/KqTN6tPe/4QAAAA=="
+  },
+  "/images/hero-bg.jpg": {
+    "width": 1344,
+    "height": 768,
+    "widths": [
+      400,
+      800,
+      1200
+    ],
+    "formats": {
+      "avif": [
+        {
+          "w": 400,
+          "src": "/images/opt/hero-bg-400.avif"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/hero-bg-800.avif"
+        },
+        {
+          "w": 1200,
+          "src": "/images/opt/hero-bg-1200.avif"
+        }
+      ],
+      "webp": [
+        {
+          "w": 400,
+          "src": "/images/opt/hero-bg-400.webp"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/hero-bg-800.webp"
+        },
+        {
+          "w": 1200,
+          "src": "/images/opt/hero-bg-1200.webp"
+        }
+      ]
+    },
+    "lqip": "data:image/webp;base64,UklGRjYAAABXRUJQVlA4ICoAAADQAQCdASoQAAkABABoJZQAAvhyjV7x4AD+0OT9cZSEvGhyAibqyXgAAAA="
+  },
+  "/images/lookbook-crimson-gown.jpg": {
+    "width": 864,
+    "height": 1184,
+    "widths": [
+      400,
+      800
+    ],
+    "formats": {
+      "avif": [
+        {
+          "w": 400,
+          "src": "/images/opt/lookbook-crimson-gown-400.avif"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/lookbook-crimson-gown-800.avif"
+        }
+      ],
+      "webp": [
+        {
+          "w": 400,
+          "src": "/images/opt/lookbook-crimson-gown-400.webp"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/lookbook-crimson-gown-800.webp"
+        }
+      ]
+    },
+    "lqip": "data:image/webp;base64,UklGRmwAAABXRUJQVlA4IGAAAAAQBACdASoQABYAPxF8tFGsKCUisAgBgCIJYwABH6N9GrGfwKmYsD+Z8AD++deE+5dOWodK6cT3jBgLx8scvXOiBazAfC9k6Pf3VKvu60JBfWeU8CZx5V4LOSoR6auAAAA="
+  },
+  "/images/lookbook-dark-academia.jpg": {
+    "width": 864,
+    "height": 1184,
+    "widths": [
+      400,
+      800
+    ],
+    "formats": {
+      "avif": [
+        {
+          "w": 400,
+          "src": "/images/opt/lookbook-dark-academia-400.avif"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/lookbook-dark-academia-800.avif"
+        }
+      ],
+      "webp": [
+        {
+          "w": 400,
+          "src": "/images/opt/lookbook-dark-academia-400.webp"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/lookbook-dark-academia-800.webp"
+        }
+      ]
+    },
+    "lqip": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAACwAwCdASoQABYAPxF0slCsJqSisAgBgCIJZwDCgB6OLidb+UOroAD+z0o9OZZdHoPEv1hRmpxFHAVM1zJ15xiXUdZilPKnIV4O6AAA"
+  },
+  "/images/lookbook-gothic-rose.jpg": {
+    "width": 864,
+    "height": 1184,
+    "widths": [
+      400,
+      800
+    ],
+    "formats": {
+      "avif": [
+        {
+          "w": 400,
+          "src": "/images/opt/lookbook-gothic-rose-400.avif"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/lookbook-gothic-rose-800.avif"
+        }
+      ],
+      "webp": [
+        {
+          "w": 400,
+          "src": "/images/opt/lookbook-gothic-rose-400.webp"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/lookbook-gothic-rose-800.webp"
+        }
+      ]
+    },
+    "lqip": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAACQAwCdASoQABYAPxFysFAsJqSisAgBgCIJZwAAW4+BKtnu5+gAAP7r7kOI4nI+60M6gQde4YwO69mZVAJjAAAA"
+  },
+  "/images/lookbook-midnight-velvet.jpg": {
+    "width": 864,
+    "height": 1184,
+    "widths": [
+      400,
+      800
+    ],
+    "formats": {
+      "avif": [
+        {
+          "w": 400,
+          "src": "/images/opt/lookbook-midnight-velvet-400.avif"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/lookbook-midnight-velvet-800.avif"
+        }
+      ],
+      "webp": [
+        {
+          "w": 400,
+          "src": "/images/opt/lookbook-midnight-velvet-400.webp"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/lookbook-midnight-velvet-800.webp"
+        }
+      ]
+    },
+    "lqip": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAAAQBACdASoQABYAPxFwsFAsJiSisAgBgCIJYwCdACHfPpS3MKneNnSOgAD+6OEg/x2FuqYIqx4l5KNrXfTPm4Lt/z1qPr+AAAA="
+  },
+  "/images/lookbook-necromancer-cloak.jpg": {
+    "width": 864,
+    "height": 1184,
+    "widths": [
+      400,
+      800
+    ],
+    "formats": {
+      "avif": [
+        {
+          "w": 400,
+          "src": "/images/opt/lookbook-necromancer-cloak-400.avif"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/lookbook-necromancer-cloak-800.avif"
+        }
+      ],
+      "webp": [
+        {
+          "w": 400,
+          "src": "/images/opt/lookbook-necromancer-cloak-400.webp"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/lookbook-necromancer-cloak-800.webp"
+        }
+      ]
+    },
+    "lqip": "data:image/webp;base64,UklGRk4AAABXRUJQVlA4IEIAAABwAwCdASoQABYAPxF0sVCsJqSisAgBgCIJZQC/OBBVUU3R+AAA/p6gD1o1skWCPCLcbvfz7lAcbz1mX9P4gyDAAAA="
+  },
+  "/images/lookbook-raven-wing.jpg": {
+    "width": 864,
+    "height": 1184,
+    "widths": [
+      400,
+      800
+    ],
+    "formats": {
+      "avif": [
+        {
+          "w": 400,
+          "src": "/images/opt/lookbook-raven-wing-400.avif"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/lookbook-raven-wing-800.avif"
+        }
+      ],
+      "webp": [
+        {
+          "w": 400,
+          "src": "/images/opt/lookbook-raven-wing-400.webp"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/lookbook-raven-wing-800.webp"
+        }
+      ]
+    },
+    "lqip": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAABwAwCdASoQABYAPxFyslAsJqSisAgBgCIJZQCw7BW9W1N0YYAA/p7LLZ04ITJNF1E6YR3LkFrqu+IS1N88awYcmgbz4yy4AAA="
+  },
+  "/images/newsletter-bg.jpg": {
+    "width": 1344,
+    "height": 768,
+    "widths": [
+      400,
+      800,
+      1200
+    ],
+    "formats": {
+      "avif": [
+        {
+          "w": 400,
+          "src": "/images/opt/newsletter-bg-400.avif"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/newsletter-bg-800.avif"
+        },
+        {
+          "w": 1200,
+          "src": "/images/opt/newsletter-bg-1200.avif"
+        }
+      ],
+      "webp": [
+        {
+          "w": 400,
+          "src": "/images/opt/newsletter-bg-400.webp"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/newsletter-bg-800.webp"
+        },
+        {
+          "w": 1200,
+          "src": "/images/opt/newsletter-bg-1200.webp"
+        }
+      ]
+    },
+    "lqip": "data:image/webp;base64,UklGRjoAAABXRUJQVlA4IC4AAADQAQCdASoQAAkABABoJQBOgBerHY8IAAD+hjmHDnjDan2moVDPpeQWsn5FsYAA"
+  },
+  "/images/world-dark-academia.jpg": {
+    "width": 864,
+    "height": 1184,
+    "widths": [
+      400,
+      800
+    ],
+    "formats": {
+      "avif": [
+        {
+          "w": 400,
+          "src": "/images/opt/world-dark-academia-400.avif"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/world-dark-academia-800.avif"
+        }
+      ],
+      "webp": [
+        {
+          "w": 400,
+          "src": "/images/opt/world-dark-academia-400.webp"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/world-dark-academia-800.webp"
+        }
+      ]
+    },
+    "lqip": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAADwAwCdASoQABYAPxF4slEsJ6SisAgBgCIJZQDE2CHgTTAPD7r68+0QAP7r4p4vcKnmJfbmA2QXWPFtKsvEhnBQPO+C31LAAAA="
+  },
+  "/images/world-gothic-street.jpg": {
+    "width": 864,
+    "height": 1184,
+    "widths": [
+      400,
+      800
+    ],
+    "formats": {
+      "avif": [
+        {
+          "w": 400,
+          "src": "/images/opt/world-gothic-street-400.avif"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/world-gothic-street-800.avif"
+        }
+      ],
+      "webp": [
+        {
+          "w": 400,
+          "src": "/images/opt/world-gothic-street-400.webp"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/world-gothic-street-800.webp"
+        }
+      ]
+    },
+    "lqip": "data:image/webp;base64,UklGRlwAAABXRUJQVlA4IFAAAAAQBACdASoQABYAPxFwsFAsJiSisAgBgCIJQBibA3YTVfzlVetVPaQ+AAD+40UQBqUp41sRC34nVySmQrJZfPdZXpXHUfZFW5L8T0Tudy4AAA=="
+  },
+  "/images/world-vampire-chic.jpg": {
+    "width": 864,
+    "height": 1184,
+    "widths": [
+      400,
+      800
+    ],
+    "formats": {
+      "avif": [
+        {
+          "w": 400,
+          "src": "/images/opt/world-vampire-chic-400.avif"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/world-vampire-chic-800.avif"
+        }
+      ],
+      "webp": [
+        {
+          "w": 400,
+          "src": "/images/opt/world-vampire-chic-400.webp"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/world-vampire-chic-800.webp"
+        }
+      ]
+    },
+    "lqip": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAADwAwCdASoQABYAPxFysFAsJqSisAgBgCIJYwCdMoADKZ6rWKduX26AAP7o8C+mg0004VeVi95WSl6oS0SHVI+t4F+TC/Bbw500vidVKIL/dXIRQ8AAAA=="
+  },
+  "/images/world-victorian-romance.jpg": {
+    "width": 864,
+    "height": 1184,
+    "widths": [
+      400,
+      800
+    ],
+    "formats": {
+      "avif": [
+        {
+          "w": 400,
+          "src": "/images/opt/world-victorian-romance-400.avif"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/world-victorian-romance-800.avif"
+        }
+      ],
+      "webp": [
+        {
+          "w": 400,
+          "src": "/images/opt/world-victorian-romance-400.webp"
+        },
+        {
+          "w": 800,
+          "src": "/images/opt/world-victorian-romance-800.webp"
+        }
+      ]
+    },
+    "lqip": "data:image/webp;base64,UklGRlQAAABXRUJQVlA4IEgAAABwAwCdASoQABYAPxFyslAsJqSisAgBgCIJZwAAUdnh+fQS2AAA/qH3/pkcJmTILi6ceXsPHzEC/WRGzXfYcqjT2m8sNDgAAAA="
+  }
+}

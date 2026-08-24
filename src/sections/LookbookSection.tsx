@@ -4,6 +4,7 @@ import { motion, useScroll, useTransform } from 'framer-motion';
 import { lookbookProducts } from '@/data/products';
 import { useIsDesktop } from '@/hooks/useMediaQuery';
 import { formatPrice, type Product } from '@/types/product';
+import ResponsiveImage from '@/components/ResponsiveImage';
 
 export default function LookbookSection() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -95,11 +96,11 @@ function LookbookCard({ product }: { product: Product }) {
     >
       {/* Image */}
       <div className="absolute inset-0 overflow-hidden">
-        <img
+        <ResponsiveImage
           src={product.images[0]}
           alt={product.name}
           className="w-full h-full object-cover grayscale-[40%] group-hover:grayscale-0 transition-all duration-700 ease-gothic group-hover:scale-[1.03]"
-          loading="lazy"
+          sizes="(min-width: 1024px) 320px, 240px"
         />
         {/* Red tint overlay on hover */}
         <div className="absolute inset-0 bg-red-900/20 mix-blend-multiply opacity-0 group-hover:opacity-100 transition-opacity duration-500" />

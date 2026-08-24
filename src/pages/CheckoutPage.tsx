@@ -138,7 +138,7 @@ export default function CheckoutPage() {
           {/* Summary */}
           <aside className="lg:sticky lg:top-28 h-fit bg-crypt border border-white/5 rounded-lg p-6">
             <h2 className="font-cinzel text-xl text-ghost mb-5">Order Summary</h2>
-            <div className="space-y-4 max-h-[40vh] overflow-y-auto pr-1">
+            <div data-lenis-prevent className="space-y-4 max-h-[40vh] overflow-y-auto pr-1">
               {items.map((item) => (
                 <div key={item.key} className="flex gap-3">
                   <img src={item.image} alt={item.name} className="w-14 h-[4.5rem] object-cover rounded shrink-0" />

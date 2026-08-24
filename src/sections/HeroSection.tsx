@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
+import ResponsiveImage from '@/components/ResponsiveImage';
 
 const titleLetters = 'VAMPGEN'.split('');
 
@@ -44,11 +45,13 @@ export default function HeroSection() {
         style={{ y: bgY }}
         className="absolute inset-0 w-full h-[130%] -top-[15%]"
       >
-        <img
+        {/* The hero is the LCP element: eager, high priority, full-viewport sizing. */}
+        <ResponsiveImage
           src="/images/hero-bg.jpg"
           alt="Fog-drenched gothic cathedral landscape at twilight"
           className="w-full h-full object-cover"
-          loading="eager"
+          sizes="100vw"
+          priority
         />
       </motion.div>
 

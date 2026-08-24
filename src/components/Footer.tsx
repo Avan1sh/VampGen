@@ -1,4 +1,10 @@
+import { useState } from 'react';
+import { Link } from 'react-router';
 import { motion } from 'framer-motion';
+import { useHashNavigate } from '@/hooks/useHashNavigate';
+import SizeGuideDialog from '@/components/SizeGuideDialog';
+import FaqDialog from '@/components/FaqDialog';
+import ShippingReturnsDialog from '@/components/ShippingReturnsDialog';
 
 const InstagramIcon = () => (
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
@@ -29,17 +35,69 @@ const footerVariants = {
   },
 };
 
+const linkClass =
+  'group flex items-center gap-1 font-inter text-sm text-white/40 hover:text-white transition-colors duration-300 text-left';
+
+const Arrow = () => (
+  <span className="inline-block transition-transform duration-200 group-hover:translate-x-1">&rarr;</span>
+);
+
 const ArrowLink = ({ children, href = '#' }: { children: React.ReactNode; href?: string }) => (
-  <a
-    href={href}
-    className="group flex items-center gap-1 font-inter text-sm text-white/40 hover:text-white transition-colors duration-300"
-  >
+  <a href={href} className={linkClass}>
     <span>{children}</span>
-    <span className="inline-block transition-transform duration-200 group-hover:translate-x-1">&rarr;</span>
+    <Arrow />
   </a>
 );
 
+/**
+ * Same look as ArrowLink, but for sections that live on the home route.
+ * Stays a real anchor so middle-click and "open in new tab" still work.
+ */
+const ArrowHash = ({
+  children,
+  hash,
+  onNavigate,
+}: {
+  children: React.ReactNode;
+  hash: string;
+  onNavigate: (hash: string) => void;
+}) => (
+  <a
+    href={`/${hash}`}
+    onClick={(e) => {
+      // Let modified clicks (new tab/window) fall through to the browser.
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      onNavigate(hash);
+    }}
+    className={linkClass}
+  >
+    <span>{children}</span>
+    <Arrow />
+  </a>
+);
+
+/** Same look as ArrowLink, but routes through the SPA router. */
+const ArrowRoute = ({ children, to }: { children: React.ReactNode; to: string }) => (
+  <Link to={to} className={linkClass}>
+    <span>{children}</span>
+    <Arrow />
+  </Link>
+);
+
+/** Same look as ArrowLink, but opens an informational dialog. */
+const ArrowButton = ({ children, onClick }: { children: React.ReactNode; onClick: () => void }) => (
+  <button type="button" onClick={onClick} className={linkClass}>
+    <span>{children}</span>
+    <Arrow />
+  </button>
+);
+
 export default function Footer() {
+  const [openDialog, setOpenDialog] = useState<'size' | 'faq' | 'shipping' | null>(null);
+  const close = () => setOpenDialog(null);
+  const goToSection = useHashNavigate();
+
   return (
     <footer className="bg-crypt border-t border-white/5">
       <motion.div
@@ -75,10 +133,10 @@ export default function Footer() {
               Navigate
             </h4>
             <div className="flex flex-col gap-3">
-              <ArrowLink href="#hero">Home</ArrowLink>
-              <ArrowLink href="#lookbook">Lookbook</ArrowLink>
-              <ArrowLink href="#featured">Shop</ArrowLink>
-              <ArrowLink href="#worlds">Collections</ArrowLink>
+              <ArrowHash hash="#hero" onNavigate={goToSection}>Home</ArrowHash>
+              <ArrowHash hash="#lookbook" onNavigate={goToSection}>Lookbook</ArrowHash>
+              <ArrowRoute to="/shop">Shop</ArrowRoute>
+              <ArrowHash hash="#worlds" onNavigate={goToSection}>Collections</ArrowHash>
             </div>
           </div>
 
@@ -88,10 +146,10 @@ export default function Footer() {
               Info
             </h4>
             <div className="flex flex-col gap-3">
-              <ArrowLink>Shipping &amp; Returns</ArrowLink>
-              <ArrowLink>Size Guide</ArrowLink>
+              <ArrowButton onClick={() => setOpenDialog('shipping')}>Shipping &amp; Returns</ArrowButton>
+              <ArrowButton onClick={() => setOpenDialog('size')}>Size Guide</ArrowButton>
               <ArrowLink>Contact</ArrowLink>
-              <ArrowLink>FAQ</ArrowLink>
+              <ArrowButton onClick={() => setOpenDialog('faq')}>FAQ</ArrowButton>
             </div>
           </div>
         </div>
@@ -106,6 +164,10 @@ export default function Footer() {
           </span>
         </div>
       </motion.div>
+
+      <SizeGuideDialog open={openDialog === 'size'} onOpenChange={close} />
+      <FaqDialog open={openDialog === 'faq'} onOpenChange={close} />
+      <ShippingReturnsDialog open={openDialog === 'shipping'} onOpenChange={close} />
     </footer>
   );
 }

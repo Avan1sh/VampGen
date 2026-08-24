@@ -4,6 +4,7 @@ import { motion, useInView } from 'framer-motion';
 import { useCart } from '@/context/CartContext';
 import { featuredProducts } from '@/data/products';
 import { formatPrice, type Product } from '@/types/product';
+import ResponsiveImage from '@/components/ResponsiveImage';
 
 /** Scales down to 2rem on a 375px phone instead of bottoming out at 3rem. */
 const HEADING_SIZE = 'clamp(2rem, 8vw, 7rem)';
@@ -136,11 +137,11 @@ function ProductCard({
         {/* Absolutely positioned so the image never contributes its intrinsic
             aspect ratio to layout — otherwise `h-full` goes indefinite and the
             natural image height, not `min-h`, decides the grid row size. */}
-        <img
+        <ResponsiveImage
           src={product.images[0]}
           alt={product.name}
           className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-gothic group-hover:scale-105"
-          loading="lazy"
+          sizes={large ? '(min-width: 1024px) 596px, 50vw' : '(min-width: 1024px) 286px, 50vw'}
         />
         <div className="absolute inset-0 bg-gradient-to-t from-crypt via-transparent to-transparent" />
       </div>

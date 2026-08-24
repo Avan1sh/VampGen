@@ -11,6 +11,7 @@ import {
 } from '@/components/ui/accordion';
 import ProductCard from '@/components/ProductCard';
 import ProductReviews from '@/components/ProductReviews';
+import SizeGuideDialog from '@/components/SizeGuideDialog';
 import { StarRating } from '@/components/StarRating';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
@@ -55,6 +56,7 @@ function ProductView({ product }: { product: ProductDetail }) {
   const discount = discountPercent(product.price, product.originalPrice);
   const isOneSize = product.sizes.length === 1;
 
+  const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [activeImage, setActiveImage] = useState(0);
   const [size, setSize] = useState<string | undefined>(isOneSize ? product.sizes[0] : undefined);
   const [color, setColor] = useState(product.colors[0]?.name);
@@ -177,7 +179,7 @@ function ProductView({ product }: { product: ProductDetail }) {
               <div className="flex items-center justify-between mb-3">
                 <span className="font-inter text-xs uppercase tracking-[0.2em] text-mist">Size</span>
                 <button
-                  onClick={() => toast('Size guide coming soon')}
+                  onClick={() => setSizeGuideOpen(true)}
                   className="font-inter text-xs text-white/40 hover:text-ghost underline underline-offset-4"
                 >
                   Size guide
@@ -269,6 +271,8 @@ function ProductView({ product }: { product: ProductDetail }) {
             </Accordion>
           </motion.div>
         </div>
+
+        <SizeGuideDialog open={sizeGuideOpen} onOpenChange={setSizeGuideOpen} />
 
         <ProductReviews slug={product.id} />
 

@@ -76,7 +76,9 @@ export default function SearchOverlay({ open, onClose }: { open: boolean; onClos
               </button>
             </div>
 
-            <div className="mt-6 max-h-[60vh] overflow-y-auto">
+            {/* data-lenis-prevent: let the wheel scroll these results rather
+                than the page behind the overlay. */}
+            <div data-lenis-prevent className="mt-6 max-h-[60vh] overflow-y-auto">
               {debounced.length < 2 ? (
                 <p className="font-inter text-sm text-smoke text-center py-10">Type at least 2 characters…</p>
               ) : isFetching ? (

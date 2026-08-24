@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Link, useNavigate, useLocation } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { ShoppingBag, User, Search, Heart } from 'lucide-react';
 import { useScrollPosition } from '@/hooks/useScrollPosition';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { useWishlist } from '@/context/WishlistContext';
+import { useHashNavigate } from '@/hooks/useHashNavigate';
 import SearchOverlay from '@/components/SearchOverlay';
 
 interface NavLinkDef {
@@ -34,12 +35,12 @@ export default function Navbar() {
   const isScrolled = useScrollPosition(50);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('Home');
-  const navigate = useNavigate();
   const location = useLocation();
   const { totalItems } = useCart();
   const { user } = useAuth();
   const { count: wishlistCount } = useWishlist();
   const [searchOpen, setSearchOpen] = useState(false);
+  const goToSection = useHashNavigate();
 
   const isHome = location.pathname === '/';
 
@@ -56,12 +57,7 @@ export default function Navbar() {
     e.preventDefault();
     setActiveSection(name);
     setMobileOpen(false);
-    // If we're on another route, go home first — HomePage scrolls to the hash on mount.
-    if (!isHome) {
-      navigate('/' + href);
-      return;
-    }
-    document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
+    goToSection(href);
   };
 
   const isActive = (link: NavLinkDef) =>
