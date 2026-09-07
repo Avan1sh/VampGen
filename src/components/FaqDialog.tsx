@@ -1,5 +1,6 @@
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { SUPPORT_EMAIL } from '@/components/ContactDialog';
 
 const FAQS = [
   {
@@ -76,7 +77,7 @@ export default function FaqDialog({
 
         <p className="mt-5 font-inter text-xs text-smoke leading-relaxed">
           Still stuck? Reach us at{' '}
-          <span className="text-ember">coven@vampgen.example</span> — we answer within one business day.
+          <a href={`mailto:${SUPPORT_EMAIL}`} className="text-ember hover:text-blood transition-colors">{SUPPORT_EMAIL}</a> — we answer within one business day.
         </p>
       </DialogContent>
     </Dialog>

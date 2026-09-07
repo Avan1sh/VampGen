@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { motion } from 'framer-motion';
 import { useHashNavigate } from '@/hooks/useHashNavigate';
 import SizeGuideDialog from '@/components/SizeGuideDialog';
+import ContactDialog from '@/components/ContactDialog';
 import FaqDialog from '@/components/FaqDialog';
 import ShippingReturnsDialog from '@/components/ShippingReturnsDialog';
 
@@ -40,13 +41,6 @@ const linkClass =
 
 const Arrow = () => (
   <span className="inline-block transition-transform duration-200 group-hover:translate-x-1">&rarr;</span>
-);
-
-const ArrowLink = ({ children, href = '#' }: { children: React.ReactNode; href?: string }) => (
-  <a href={href} className={linkClass}>
-    <span>{children}</span>
-    <Arrow />
-  </a>
 );
 
 /**
@@ -94,7 +88,7 @@ const ArrowButton = ({ children, onClick }: { children: React.ReactNode; onClick
 );
 
 export default function Footer() {
-  const [openDialog, setOpenDialog] = useState<'size' | 'faq' | 'shipping' | null>(null);
+  const [openDialog, setOpenDialog] = useState<'size' | 'faq' | 'shipping' | 'contact' | null>(null);
   const close = () => setOpenDialog(null);
   const goToSection = useHashNavigate();
 
@@ -148,7 +142,7 @@ export default function Footer() {
             <div className="flex flex-col gap-3">
               <ArrowButton onClick={() => setOpenDialog('shipping')}>Shipping &amp; Returns</ArrowButton>
               <ArrowButton onClick={() => setOpenDialog('size')}>Size Guide</ArrowButton>
-              <ArrowLink>Contact</ArrowLink>
+              <ArrowButton onClick={() => setOpenDialog('contact')}>Contact</ArrowButton>
               <ArrowButton onClick={() => setOpenDialog('faq')}>FAQ</ArrowButton>
             </div>
           </div>
@@ -168,6 +162,7 @@ export default function Footer() {
       <SizeGuideDialog open={openDialog === 'size'} onOpenChange={close} />
       <FaqDialog open={openDialog === 'faq'} onOpenChange={close} />
       <ShippingReturnsDialog open={openDialog === 'shipping'} onOpenChange={close} />
+      <ContactDialog open={openDialog === 'contact'} onOpenChange={close} />
     </footer>
   );
 }

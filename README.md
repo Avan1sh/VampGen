@@ -24,13 +24,29 @@ reviews, and a cross-device cart — built as a study in production-grade web en
 </div>
 
 <!--
-  SCREENSHOTS
-  Drop 2–4 images in docs/screenshots/ and uncomment:
+  SCREENSHOTS — add four images to docs/screenshots/ (see the shot list in
+  docs/screenshots/README.md), then delete this line and the two comment
+  markers around the block below to publish the gallery.
 
-  <p align="center">
-    <img src="docs/screenshots/home.png"    width="49%" alt="Home page" />
-    <img src="docs/screenshots/product.png" width="49%" alt="Product page" />
-  </p>
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/home.png" alt="Home page hero" /></td>
+    <td width="50%"><img src="docs/screenshots/shop.png" alt="Shop page with filters" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Home</b> — parallax hero and scroll-driven lookbook</sub></td>
+    <td align="center"><sub><b>Shop</b> — filtering and sorting across the catalogue</sub></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/product.png" alt="Product detail page" /></td>
+    <td width="50%"><img src="docs/screenshots/mobile.png" alt="Mobile home page" /></td>
+  </tr>
+  <tr>
+    <td align="center"><sub><b>Product</b> — variants, reviews and verified-purchase badges</sub></td>
+    <td align="center"><sub><b>Mobile</b> — 2-up grid, half the scroll depth</sub></td>
+  </tr>
+</table>
+
 -->
 
 ---
