@@ -13,6 +13,12 @@ interface AuthValue {
 
 const AuthContext = createContext<AuthValue | null>(null);
 
+/**
+ * Cached queries whose contents depend on who is signed in. Any new per-user
+ * query must be listed here, or the next person to sign in could see it.
+ */
+const PRIVATE_QUERIES = ['cart', 'wishlist', 'orders', 'order', 'addresses', 'reviews'];
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const qc = useQueryClient();
 
@@ -29,24 +35,30 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     retry: false,
   });
 
+  /** Change who is signed in, dropping everything cached for the previous user. */
+  const switchUser = (user: AuthUser | null) => {
+    for (const key of PRIVATE_QUERIES) qc.removeQueries({ queryKey: [key] });
+    qc.setQueryData(['me'], user);
+  };
+
   const login = async (email: string, password: string) => {
     const { user } = await api.login({ email, password });
-    qc.setQueryData(['me'], user);
+    switchUser(user);
   };
 
   const register = async (name: string, email: string, password: string) => {
     const { user } = await api.register({ name, email, password });
-    qc.setQueryData(['me'], user);
+    switchUser(user);
   };
 
   const loginWithGoogle = async (credential: string) => {
     const { user } = await api.googleLogin(credential);
-    qc.setQueryData(['me'], user);
+    switchUser(user);
   };
 
   const logout = async () => {
     await api.logout();
-    qc.setQueryData(['me'], null);
+    switchUser(null);
   };
 
   return (

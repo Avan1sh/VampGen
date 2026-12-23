@@ -67,6 +67,20 @@ describe('GET /api/products', () => {
   });
 });
 
+describe('unexpected errors', () => {
+  it('hides internal details such as the database host', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    vi.mocked(prisma.product.findMany).mockRejectedValue(
+      new Error("Can't reach database server at `db.internal:5432`")
+    );
+    const res = await request(app).get('/api/products');
+    expect(res.status).toBe(500);
+    expect(res.body.error).not.toContain('db.internal');
+    expect(log).toHaveBeenCalled(); // still diagnosable from the server log
+    log.mockRestore();
+  });
+});
+
 describe('protected routes', () => {
   it('rejects order history without a session', async () => {
     const res = await request(app).get('/api/orders');
@@ -102,11 +116,14 @@ describe('isOriginAllowed', () => {
     expect(isOriginAllowed('http://localhost:3000')).toBe(true);
   });
 
-  it('allows the production and preview Vercel domains', () => {
+  it('allows the production Vercel domain', () => {
     // Regression guard: the hyphenated domain was blocked in production.
     expect(isOriginAllowed('https://vamp-gen.vercel.app')).toBe(true);
-    expect(isOriginAllowed('https://vampgen.vercel.app')).toBe(true);
-    expect(isOriginAllowed('https://vamp-gen-git-main-avan1sh.vercel.app')).toBe(true);
+  });
+
+  it('rejects lookalike Vercel domains that anyone could register', () => {
+    expect(isOriginAllowed('https://vampgen.vercel.app')).toBe(false);
+    expect(isOriginAllowed('https://vamp-gen-evil.vercel.app')).toBe(false);
   });
 
   it('allows credential-less callers such as curl and health checks', () => {

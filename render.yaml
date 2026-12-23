@@ -23,7 +23,7 @@ services:
       # Auto-generated strong secret for signing JWTs.
       - key: JWT_SECRET
         generateValue: true
-      # The deployed Vercel web origin, e.g. https://vampgen.vercel.app (for CORS).
+      # The deployed Vercel web origin, e.g. https://vamp-gen.vercel.app (for CORS).
       - key: WEB_ORIGIN
         sync: false
       # Google OAuth client ID (same value the frontend uses).

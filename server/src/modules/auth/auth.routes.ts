@@ -121,22 +121,24 @@ router.post('/google', async (req, res) => {
     res.status(401).json({ error: 'Invalid Google credential' });
     return;
   }
-  if (!payload?.email) {
-    res.status(401).json({ error: 'Google account has no email' });
+  if (!payload?.email || !payload.email_verified) {
+    res.status(401).json({ error: 'Google account has no verified email' });
     return;
   }
 
   const { sub, email, name, picture } = payload;
-  let user = await prisma.user.findUnique({ where: { email } });
-  if (user) {
-    // link Google to an existing (e.g. email/password) account
-    if (!user.googleId) {
-      user = await prisma.user.update({
-        where: { id: user.id },
-        data: { googleId: sub, avatarUrl: user.avatarUrl ?? picture ?? null },
+  // `sub` is Google's permanent account id; an email address can change hands.
+  let user = await prisma.user.findUnique({ where: { googleId: sub } });
+  if (!user) {
+    // Never link to an existing account by email alone. Sign-up doesn't verify
+    // addresses, so whoever registered this one may not own it, and linking
+    // would leave them with password access to the real owner's account.
+    if (await prisma.user.findUnique({ where: { email }, select: { id: true } })) {
+      res.status(409).json({
+        error: 'An account with this email already exists. Sign in with your password instead.',
       });
+      return;
     }
-  } else {
     user = await prisma.user.create({
       data: {
         email,

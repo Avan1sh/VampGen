@@ -10,7 +10,7 @@ reviews, and a cross-device cart — built as a study in production-grade web en
 <br/>
 
 [![CI](https://github.com/Avan1sh/VampGen/actions/workflows/ci.yml/badge.svg)](https://github.com/Avan1sh/VampGen/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-84_passing-16A34A?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-98_passing-16A34A?style=flat-square)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
@@ -186,7 +186,8 @@ out of layout so existing positioning still applies.
   to its intrinsic aspect ratio, so *lowering* the constraint inflated the row. Fixed by taking the image out of
   layout flow with `absolute inset-0`.
 - **CORS on the wrong domain.** The deployed origin was `vamp-gen.vercel.app`, not `vampgen.vercel.app`. The
-  allow-list is now comma-separated and covers preview deployments; `isOriginAllowed` is unit-tested.
+  allow-list is now comma-separated and matches exactly — a `vamp-gen-*` wildcard would trust sites anyone can
+  register on `vercel.app`. `isOriginAllowed` is unit-tested.
 </details>
 
 ---
@@ -240,12 +241,12 @@ snapshot product name, price and address at purchase time, so later catalogue ed
 
 ## Testing & CI
 
-**84 tests** across 9 files — [`ci.yml`](.github/workflows/ci.yml) runs two parallel jobs on every push and PR.
+**98 tests** across 13 files — [`ci.yml`](.github/workflows/ci.yml) runs two parallel jobs on every push and PR.
 
 | Job | Steps |
 |---|---|
-| **Web** | lint → 27 tests → production build |
-| **API** | prisma generate → typecheck → 57 tests |
+| **Web** | lint → 29 tests → production build |
+| **API** | prisma generate → typecheck → 69 tests |
 
 Tests target behaviour that would actually break: free-shipping boundaries, cent-accurate totals, cart merge
 and variant keying, review aggregation, CORS origins, auth guards, and order transitions. The API suite mocks

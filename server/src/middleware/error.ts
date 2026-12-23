@@ -15,8 +15,12 @@ export function notFound(_req: Request, res: Response) {
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 export function errorHandler(err: unknown, _req: Request, res: Response, _next: NextFunction) {
-  const status = err instanceof HttpError ? err.status : 500;
-  if (status >= 500) console.error('API error:', err);
-  const message = err instanceof Error ? err.message : 'Internal server error';
-  res.status(status).json({ error: message });
+  if (err instanceof HttpError) {
+    res.status(err.status).json({ error: err.message });
+    return;
+  }
+  // Unexpected errors can carry internals (Prisma names the database host), so
+  // the detail goes to the server log and the client gets a generic message.
+  console.error('API error:', err);
+  res.status(500).json({ error: 'Something went wrong on our side. Please try again.' });
 }

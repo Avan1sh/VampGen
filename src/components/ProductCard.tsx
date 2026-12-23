@@ -84,7 +84,7 @@ export default function ProductCard({ product, index = 0 }: { product: Product; 
 
         <button
           onClick={() => addItem(product, { size: defaultSize, color: product.colors[0]?.name })}
-          className="relative z-20 mt-4 w-full opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 ease-gothic bg-blood text-white rounded-full py-2.5 text-sm font-inter hover:bg-dark-blood"
+          className="relative z-20 mt-4 w-full can-hover:opacity-0 can-hover:translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 focus-visible:opacity-100 focus-visible:translate-y-0 transition-all duration-500 ease-gothic bg-blood text-white rounded-full py-2.5 text-sm font-inter hover:bg-dark-blood"
         >
           Add to Bag
         </button>

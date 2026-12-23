@@ -101,5 +101,10 @@ module.exports = {
       },
     },
   },
-  plugins: [require("tailwindcss-animate")],
+  plugins: [
+    require("tailwindcss-animate"),
+    // `can-hover:` targets devices with a real pointer. Hide-until-hover controls
+    // must use it, otherwise they stay invisible (but tappable) on touch screens.
+    ({ addVariant }) => addVariant("can-hover", "@media (hover: hover)"),
+  ],
 }

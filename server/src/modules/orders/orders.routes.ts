@@ -9,6 +9,9 @@ import { ORDER_STATUSES, canTransition, isOrderStatus } from '../../lib/orderSta
 
 const router = Router();
 
+/** Prisma's default 2s wait for a connection is too short while Neon wakes up. */
+const TRANSACTION_OPTIONS = { maxWait: 20_000 };
+
 /** Express 5 types multi-segment route params as `string | string[]`. */
 function orderIdOf(req: Request): string {
   const id = req.params.id;
@@ -83,10 +86,15 @@ router.post('/', optionalAuth, async (req, res) => {
         unitPrice,
         quantity: item.quantity,
       });
-      await tx.variant.update({
-        where: { id: variant.id },
+      // The check above only gives a friendlier message. Two shoppers can both
+      // pass it, so the write itself must refuse to take stock that has gone.
+      const reserved = await tx.variant.updateMany({
+        where: { id: variant.id, stock: { gte: item.quantity } },
         data: { stock: { decrement: item.quantity } },
       });
+      if (reserved.count === 0) {
+        throw new HttpError(409, `${variant.product.name} just sold out in that quantity`);
+      }
     }
 
     const shipping = shippingFor(subtotal);
@@ -105,7 +113,7 @@ router.post('/', optionalAuth, async (req, res) => {
       },
       include: { items: true },
     });
-  });
+  }, TRANSACTION_OPTIONS);
 
   res.status(201).json(serializeOrder(order));
 });

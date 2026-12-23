@@ -163,7 +163,7 @@ function ReviewCard({
 
       {/* Author-only controls: revealed on hover, and on keyboard focus. */}
       {r.isMine && (
-        <div className="absolute top-4 right-4 flex items-center gap-1 opacity-0 group-hover/review:opacity-100 focus-within:opacity-100 transition-opacity duration-300">
+        <div className="absolute top-4 right-4 flex items-center gap-1 can-hover:opacity-0 group-hover/review:opacity-100 focus-within:opacity-100 transition-opacity duration-300">
           <button
             type="button"
             onClick={onEdit}

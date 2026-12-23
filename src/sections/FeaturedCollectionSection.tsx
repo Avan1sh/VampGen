@@ -172,9 +172,9 @@ function ProductCard({
           )}
         </div>
 
-        {/* Hover-reveal Add to Bag is a pointer affordance — on touch it would
-            be permanently invisible dead space, so it only exists from lg up. */}
-        <div className="hidden lg:block mt-3 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 ease-gothic">
+        {/* Left off the compact phone tiles. From lg up it reveals on hover, or
+            stays visible on large touch screens, which cannot hover. */}
+        <div className="hidden lg:block mt-3 can-hover:opacity-0 can-hover:translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-500 ease-gothic">
           <button
             onClick={() => addItem(product, { size: defaultSize, color: product.colors[0]?.name })}
             className="relative z-20 bg-blood text-white rounded-full px-5 py-1.5 text-sm font-inter hover:bg-dark-blood transition-colors duration-300"

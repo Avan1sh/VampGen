@@ -134,7 +134,7 @@ function AddressCard({
         ) : null}
       </address>
 
-      <div className="mt-3 flex items-center gap-3 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
+      <div className="mt-3 flex items-center gap-3 can-hover:opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
         {!a.isDefault && (
           <button
             onClick={onMakeDefault}
