@@ -38,7 +38,7 @@ export default function LookbookSection() {
   }, [isDesktop]);
 
   return (
-    <section id="lookbook" className="relative bg-void py-12 lg:py-0">
+    <section id="lookbook" className="relative py-12 lg:py-0">
       {/* Section Header — vertical on desktop, a plain heading on phones */}
       <div className="hidden lg:flex absolute left-6 top-1/2 -translate-y-1/2 z-20 flex-col items-center gap-2">
         <span className="font-inter text-xs text-white/30 tracking-[0.2em] uppercase">01</span>

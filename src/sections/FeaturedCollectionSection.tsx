@@ -50,7 +50,7 @@ export default function FeaturedCollectionSection() {
   const [a, b, c, d, e, f] = featuredProducts.slice(0, 6);
 
   return (
-    <section id="featured" className="bg-void py-12 sm:py-20 lg:py-32" ref={sectionRef}>
+    <section id="featured" className="py-12 sm:py-20 lg:py-32" ref={sectionRef}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Heading */}
         <motion.div

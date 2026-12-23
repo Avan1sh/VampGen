@@ -31,7 +31,7 @@ export default function ProductDetailPage() {
 
   if (isError || !product) {
     return (
-      <section className="min-h-screen bg-void flex flex-col items-center justify-center text-center px-6">
+      <section className="min-h-screen flex flex-col items-center justify-center text-center px-6">
         <h1 className="font-cinzel text-4xl text-ghost mb-4">Lost to the dark</h1>
         <p className="font-inter text-mist mb-8">We couldn't find that piece.</p>
         <Link
@@ -71,7 +71,7 @@ function ProductView({ product }: { product: ProductDetail }) {
   };
 
   return (
-    <section className="relative min-h-screen bg-void pt-28 pb-24 px-6 lg:px-8">
+    <section className="relative min-h-screen pt-28 pb-24 px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
         {/* Breadcrumb */}
         <nav className="mb-8 font-inter text-xs uppercase tracking-[0.15em] text-smoke flex items-center gap-2 flex-wrap">
@@ -294,7 +294,7 @@ function ProductView({ product }: { product: ProductDetail }) {
 
 function ProductLoading() {
   return (
-    <section className="relative min-h-screen bg-void pt-28 pb-24 px-6 lg:px-8">
+    <section className="relative min-h-screen pt-28 pb-24 px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
         <div className="h-3 w-52 bg-white/10 rounded mb-8 animate-pulse" />
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16">

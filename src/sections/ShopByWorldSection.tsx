@@ -27,7 +27,7 @@ export default function ShopByWorldSection() {
   const isInView = useInView(sectionRef, { once: true, margin: '-100px' });
 
   return (
-    <section id="worlds" className="bg-void py-12 sm:py-20 lg:py-32" ref={sectionRef}>
+    <section id="worlds" className="py-12 sm:py-20 lg:py-32" ref={sectionRef}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Ghostly Section Heading */}
         <motion.div

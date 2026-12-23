@@ -28,7 +28,7 @@ export default function AccountPage() {
 
   if (isLoading || !user) {
     return (
-      <section className="min-h-screen bg-void flex items-center justify-center">
+      <section className="min-h-screen flex items-center justify-center">
         <div className="w-8 h-8 rounded-full border-2 border-blood/30 border-t-blood animate-spin" />
       </section>
     );
@@ -41,7 +41,7 @@ export default function AccountPage() {
   };
 
   return (
-    <section className="relative min-h-screen bg-void pt-32 pb-24 px-6 lg:px-8">
+    <section className="relative min-h-screen pt-32 pb-24 px-6 lg:px-8">
       <div className="max-w-4xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}

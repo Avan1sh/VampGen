@@ -25,7 +25,7 @@ export default function ShopPage() {
   const count = products?.length ?? 0;
 
   return (
-    <section className="relative min-h-screen bg-void pt-32 pb-24 px-6 lg:px-8">
+    <section className="relative min-h-screen pt-32 pb-24 px-6 lg:px-8">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <motion.div

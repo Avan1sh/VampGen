@@ -57,7 +57,7 @@ export default function AuthPage() {
   };
 
   return (
-    <section className="relative min-h-screen bg-void flex items-center justify-center px-6 pt-24 pb-16">
+    <section className="relative min-h-screen flex items-center justify-center px-6 pt-24 pb-16">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}

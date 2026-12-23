@@ -10,7 +10,7 @@ reviews, and a cross-device cart — built as a study in production-grade web en
 <br/>
 
 [![CI](https://github.com/Avan1sh/VampGen/actions/workflows/ci.yml/badge.svg)](https://github.com/Avan1sh/VampGen/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-98_passing-16A34A?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-102_passing-16A34A?style=flat-square)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
@@ -80,7 +80,7 @@ around it (stock reservation, server-side totals, order lifecycle) is real.
 | ⭐ **Reviews** | Star ratings with **verified-purchase** badges checked against real orders |
 | 🏠 **Address book** | Full CRUD with exactly-one-default invariants |
 | 📱 **Responsive** | Mobile-first rework cut the home page from 14.5 to 6.7 screens of scrolling |
-| 🎬 **Motion** | Scroll-driven lookbook, parallax hero, blood-red scroll progress bar, reduced-motion aware |
+| 🎬 **Motion** | Canvas rain behind every page, scroll-driven lookbook, parallax hero, blood-red scroll progress bar, reduced-motion aware |
 
 ---
 
@@ -241,11 +241,11 @@ snapshot product name, price and address at purchase time, so later catalogue ed
 
 ## Testing & CI
 
-**98 tests** across 13 files — [`ci.yml`](.github/workflows/ci.yml) runs two parallel jobs on every push and PR.
+**102 tests** across 14 files — [`ci.yml`](.github/workflows/ci.yml) runs two parallel jobs on every push and PR.
 
 | Job | Steps |
 |---|---|
-| **Web** | lint → 29 tests → production build |
+| **Web** | lint → 33 tests → production build |
 | **API** | prisma generate → typecheck → 69 tests |
 
 Tests target behaviour that would actually break: free-shipping boundaries, cent-accurate totals, cart merge

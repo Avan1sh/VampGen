@@ -36,7 +36,7 @@ export default function EditorialShowcaseSection() {
     <section
       id="editorial"
       ref={sectionRef}
-      className="relative bg-void min-h-screen"
+      className="relative min-h-screen"
     >
       <div className="grid grid-cols-1 lg:grid-cols-[55%_45%] min-h-screen">
         {/* Left - Hero Image */}

@@ -22,7 +22,7 @@ export default function OrderConfirmationPage() {
 
   if (isLoading) {
     return (
-      <section className="min-h-screen bg-void flex items-center justify-center">
+      <section className="min-h-screen flex items-center justify-center">
         <div className="w-8 h-8 rounded-full border-2 border-blood/30 border-t-blood animate-spin" />
       </section>
     );
@@ -30,7 +30,7 @@ export default function OrderConfirmationPage() {
 
   if (isError || !order) {
     return (
-      <section className="min-h-screen bg-void flex flex-col items-center justify-center text-center px-6">
+      <section className="min-h-screen flex flex-col items-center justify-center text-center px-6">
         <h1 className="font-cinzel text-3xl text-ghost mb-4">Order not found</h1>
         <Link to="/" className="text-ember hover:text-blood transition-colors">Back to home</Link>
       </section>
@@ -40,7 +40,7 @@ export default function OrderConfirmationPage() {
   const addr = order.shippingAddress;
 
   return (
-    <section className="relative min-h-screen bg-void pt-32 pb-24 px-6 lg:px-8">
+    <section className="relative min-h-screen pt-32 pb-24 px-6 lg:px-8">
       <div className="max-w-2xl mx-auto">
         <motion.div
           initial={{ opacity: 0, y: 20 }}

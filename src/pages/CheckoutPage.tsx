@@ -45,7 +45,7 @@ export default function CheckoutPage() {
 
   if (items.length === 0) {
     return (
-      <section className="min-h-screen bg-void flex flex-col items-center justify-center text-center px-6">
+      <section className="min-h-screen flex flex-col items-center justify-center text-center px-6">
         <h1 className="font-cinzel text-3xl text-ghost mb-4">Your bag is empty</h1>
         <Link
           to="/shop"
@@ -90,7 +90,7 @@ export default function CheckoutPage() {
   };
 
   return (
-    <section className="relative min-h-screen bg-void pt-32 pb-24 px-6 lg:px-8">
+    <section className="relative min-h-screen pt-32 pb-24 px-6 lg:px-8">
       <div className="max-w-6xl mx-auto">
         <motion.h1
           initial={{ opacity: 0, y: 20 }}

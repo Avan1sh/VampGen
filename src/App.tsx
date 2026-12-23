@@ -6,6 +6,7 @@ import Navbar from '@/components/Navbar';
 import CustomCursor from '@/components/CustomCursor';
 import FilmGrainOverlay from '@/components/FilmGrainOverlay';
 import ScrollProgress from '@/components/ScrollProgress';
+import { Rain } from '@/components/ui/rain';
 import Footer from '@/components/Footer';
 // The landing route stays eager so the first paint never shows a fallback.
 import HomePage from '@/pages/HomePage';
@@ -26,7 +27,7 @@ const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 /** Shown only while a route chunk is in flight — deliberately quiet. */
 function RouteFallback() {
   return (
-    <div className="min-h-screen bg-void flex items-center justify-center">
+    <div className="min-h-screen flex items-center justify-center">
       <span className="sr-only">Loading</span>
       <div className="w-8 h-8 rounded-full border border-blood/30 border-t-blood animate-spin" />
     </div>
@@ -37,7 +38,26 @@ export default function App() {
   useSmoothScroll();
 
   return (
-    <div className="bg-void min-h-screen">
+    <div className="min-h-screen">
+      {/* Backdrop for every page, over the body's black. Page sections must stay
+          transparent for it to show; hero photos sit behind it at -z-20. Don't
+          add `isolate` or a z-index to this wrapper: dialogs are portalled to
+          the body and would then cover the custom cursor. */}
+      <Rain
+        className="fixed inset-0 -z-10"
+        angle={0}
+        color="#f50000"
+        density={0.2}
+        depth={1}
+        gust={0.34}
+        intensity={0.3}
+        length={0.8}
+        lineWidth={1.4}
+        mist={0}
+        opacity={0.5}
+        speed={0.2}
+        splashes={2}
+      />
       <CustomCursor />
       <FilmGrainOverlay />
       <ScrollProgress />

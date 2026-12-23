@@ -8,7 +8,7 @@ export default function NotFoundPage() {
   }, []);
 
   return (
-    <section className="relative min-h-screen bg-void flex flex-col items-center justify-center text-center px-6 overflow-hidden">
+    <section className="relative min-h-screen flex flex-col items-center justify-center text-center px-6 overflow-hidden">
       <div className="vignette absolute inset-0" />
       <motion.div
         initial={{ opacity: 0, y: 20 }}

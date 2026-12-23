@@ -15,7 +15,7 @@ export default function WorldPage() {
 
   if (isLoading) {
     return (
-      <div className="bg-void min-h-screen">
+      <div className="min-h-screen">
         <div className="h-[60vh] min-h-[420px] bg-crypt animate-pulse" />
         <section className="max-w-7xl mx-auto px-6 lg:px-8 py-16 lg:py-20">
           <ProductGridSkeleton count={3} />
@@ -26,7 +26,7 @@ export default function WorldPage() {
 
   if (isError || !world) {
     return (
-      <section className="min-h-screen bg-void flex flex-col items-center justify-center text-center px-6">
+      <section className="min-h-screen flex flex-col items-center justify-center text-center px-6">
         <h1 className="font-cinzel text-4xl text-ghost mb-4">No such world</h1>
         <p className="font-inter text-mist mb-8">That collection drifted into the fog.</p>
         <Link
@@ -42,12 +42,12 @@ export default function WorldPage() {
   const items = world.products;
 
   return (
-    <div className="bg-void min-h-screen">
+    <div className="min-h-screen">
       {/* Hero */}
       <section className="relative h-[60vh] min-h-[420px] overflow-hidden flex items-end">
-        <img src={world.image} alt={world.name} className="absolute inset-0 w-full h-full object-cover" />
-        <div className="absolute inset-0 bg-gradient-to-t from-void via-black/50 to-black/30" />
-        <div className="absolute inset-0 vignette" />
+        <img src={world.image} alt={world.name} className="absolute inset-0 -z-20 w-full h-full object-cover" />
+        <div className="absolute inset-0 -z-20 bg-gradient-to-t from-void via-black/50 to-black/30" />
+        <div className="absolute inset-0 -z-20 vignette" />
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}

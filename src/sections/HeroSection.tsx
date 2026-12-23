@@ -43,7 +43,7 @@ export default function HeroSection() {
       {/* Parallax Background Image */}
       <motion.div
         style={{ y: bgY }}
-        className="absolute inset-0 w-full h-[130%] -top-[15%]"
+        className="absolute inset-0 -z-20 w-full h-[130%] -top-[15%]"
       >
         {/* The hero is the LCP element: eager, high priority, full-viewport sizing. */}
         <ResponsiveImage
@@ -56,10 +56,10 @@ export default function HeroSection() {
       </motion.div>
 
       {/* Vignette Overlay */}
-      <div className="absolute inset-0 vignette z-10" />
+      <div className="absolute inset-0 vignette -z-20" />
 
       {/* Dark overlay for depth */}
-      <div className="absolute inset-0 bg-black/20 z-10" />
+      <div className="absolute inset-0 bg-black/20 -z-20" />
 
       {/* Content */}
       <div className="relative z-20 flex flex-col items-center justify-center h-full px-4">
@@ -134,7 +134,7 @@ export default function HeroSection() {
       </motion.div>
 
       {/* Bottom gradient dissolve */}
-      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-void to-transparent z-10" />
+      <div className="absolute bottom-0 left-0 right-0 h-32 bg-gradient-to-t from-void to-transparent -z-20" />
     </section>
   );
 }
