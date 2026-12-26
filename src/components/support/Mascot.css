@@ -4,19 +4,20 @@
   transform-box: view-box;
 }
 
+/* Breathing: the body rises a little, and the head rides on it. */
 .mascot-body {
-  transform-origin: 130px 292px;
-  animation: mascot-breathe 3.6s ease-in-out infinite;
+  transform-origin: 150px 430px;
+  animation: mascot-breathe 4.2s ease-in-out infinite;
 }
 
 .mascot-head {
-  transform-origin: 130px 196px;
-  animation: mascot-tilt 7s ease-in-out infinite;
+  transform-origin: 150px 226px;
+  animation: mascot-tilt 8.4s ease-in-out infinite;
 }
 
-.mascot-tuft {
-  transform-origin: 146px 32px;
-  animation: mascot-tuft 3.6s ease-in-out infinite;
+.mascot-cape {
+  transform-origin: 150px 250px;
+  animation: mascot-cape 4.2s ease-in-out infinite;
 }
 
 .mascot-lids {
@@ -29,53 +30,53 @@
   transition: transform 0.18s ease-out;
 }
 
-.mascot-wave {
-  transform-origin: 176px 212px;
-  animation: mascot-wave 6s ease-in-out infinite;
+.mascot-brows {
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.mascot-candy-arm {
-  transform-origin: 84px 214px;
-  animation: mascot-candy 3.6s ease-in-out infinite;
+.mascot-ruby {
+  transform-origin: 150px 254px;
 }
 
-.mascot-spark {
-  opacity: 0;
+/* Hovering or focusing the launcher: the brows lift, the cape swirls, and the
+   ruby pulses. */
+.mascot-trigger:hover .mascot-brows,
+.mascot-trigger:focus-visible .mascot-brows {
+  transform: translateY(-9px);
 }
 
-/* Hovering or focusing the launcher gets an excited wave and sparking bolts. */
-.mascot-trigger:hover .mascot-wave,
-.mascot-trigger:focus-visible .mascot-wave {
-  animation: mascot-wave-fast 0.7s ease-in-out infinite;
+.mascot-trigger:hover .mascot-cape,
+.mascot-trigger:focus-visible .mascot-cape {
+  animation-duration: 1.4s;
 }
 
-.mascot-trigger:hover .mascot-spark,
-.mascot-trigger:focus-visible .mascot-spark {
-  animation: mascot-spark 0.5s steps(2, jump-none) infinite;
+.mascot-trigger:hover .mascot-ruby,
+.mascot-trigger:focus-visible .mascot-ruby {
+  animation: mascot-ruby 0.9s ease-in-out infinite;
 }
 
-/* Waiting for a reply: looks up, sways, and the bolts crackle. */
+/* Waiting for a reply: looks up, brows raised, and sways. */
 .mascot[data-mood='thinking'] .mascot-eyes {
-  transform: translate(3px, -6px);
+  transform: translate(3px, -5px);
+}
+
+.mascot[data-mood='thinking'] .mascot-brows {
+  transform: translateY(-7px);
 }
 
 .mascot[data-mood='thinking'] .mascot-head {
-  animation-duration: 2.4s;
-}
-
-.mascot[data-mood='thinking'] .mascot-spark {
-  animation: mascot-spark 0.6s steps(2, jump-none) infinite;
+  animation-duration: 2.8s;
 }
 
 .support-cloud {
-  transform-origin: 85% 100%;
+  transform-origin: 76% 100%;
   animation:
     support-cloud-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) backwards,
     support-cloud-float 4s ease-in-out 0.6s infinite;
 }
 
 .support-launcher {
-  animation: support-rise 0.7s cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+  animation: support-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
 }
 
 .support-panel {
@@ -88,19 +89,20 @@
 }
 
 @keyframes mascot-breathe {
-  0%, 100% { transform: scale(1, 1); }
-  50% { transform: scale(0.988, 1.022); }
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(1.012); }
 }
 
 @keyframes mascot-tilt {
-  0%, 30%, 100% { transform: rotate(0deg); }
-  42%, 58% { transform: rotate(-4deg); }
-  72%, 88% { transform: rotate(3deg); }
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  25% { transform: translateY(-2px) rotate(-3.5deg); }
+  50% { transform: translateY(0) rotate(0deg); }
+  75% { transform: translateY(-2px) rotate(3deg); }
 }
 
-@keyframes mascot-tuft {
-  0%, 100% { transform: rotate(-4deg); }
-  50% { transform: rotate(7deg); }
+@keyframes mascot-cape {
+  0%, 100% { transform: skewX(-1.5deg) scaleX(0.98); }
+  50% { transform: skewX(1.5deg) scaleX(1.04); }
 }
 
 @keyframes mascot-blink {
@@ -108,25 +110,9 @@
   94.5%, 97.5% { opacity: 1; }
 }
 
-@keyframes mascot-wave {
-  0%, 48%, 100% { transform: rotate(16deg); }
-  56%, 72%, 88% { transform: rotate(-8deg); }
-  64%, 80% { transform: rotate(18deg); }
-}
-
-@keyframes mascot-wave-fast {
-  0%, 100% { transform: rotate(-10deg); }
-  50% { transform: rotate(18deg); }
-}
-
-@keyframes mascot-candy {
-  0%, 100% { transform: rotate(-3deg); }
-  50% { transform: rotate(5deg); }
-}
-
-@keyframes mascot-spark {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@keyframes mascot-ruby {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.2); }
 }
 
 @keyframes support-cloud-in {

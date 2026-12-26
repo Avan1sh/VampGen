@@ -67,23 +67,27 @@ export default function SupportChat() {
         // Clicks pass through the empty space around the mascot and cloud.
         <div className="support-launcher pointer-events-none fixed bottom-3 right-3 z-40 flex flex-col items-end sm:bottom-5 sm:right-6">
           {cloudVisible && (
-            <div className="support-cloud group relative -mb-1 mr-6 sm:mr-10">
+            <div className="support-cloud group relative mr-0 sm:mr-2">
               <button
                 type="button"
                 onClick={openChat}
-                className="pointer-events-auto relative block h-[70px] w-[148px] rounded-[40px] outline-none focus-visible:ring-2 focus-visible:ring-ember sm:h-[80px] sm:w-[168px]"
+                className="pointer-events-auto relative block h-[64px] w-[132px] outline-none sm:h-[73px] sm:w-[150px]"
               >
-                <svg viewBox="0 0 168 80" className="absolute inset-0 h-full w-full" aria-hidden="true">
+                {/* Billows that meet in sharp points, over a fine inner line. */}
+                <svg viewBox="0 0 230 112" className="absolute inset-0 h-full w-full" aria-hidden="true">
                   <path
-                    d="M34 62 C14 64 4 52 10 39 C4 25 18 14 32 18 C40 4 62 2 72 12 C84 0 108 1 116 13 C134 6 152 15 150 29 C166 35 164 55 146 58 C138 70 118 70 108 63 C96 73 74 73 64 64 C54 71 40 70 34 62 Z"
-                    fill="#FAFAFA"
-                    stroke="#0d0a0c"
-                    strokeWidth="3"
-                    strokeLinejoin="round"
+                    d="M36 78 C16 82 2 66 10 50 C14 40 24 36 34 39 C34 22 54 12 70 22 C78 6 106 4 116 18 C130 6 154 10 160 24 C178 16 198 26 196 42 C214 42 226 56 218 70 C212 80 200 82 190 78 C184 88 172 90 164 85 L176 108 L146 88 C134 96 120 94 112 86 C100 96 80 94 74 84 C62 92 44 90 36 78 Z"
+                    className="fill-crypt stroke-blood transition-colors duration-300 group-hover:fill-crimson-abyss"
+                    strokeWidth="2.5"
+                    strokeLinejoin="miter"
                   />
-                  <circle cx="126" cy="73" r="5" fill="#FAFAFA" stroke="#0d0a0c" strokeWidth="2" />
+                  <path
+                    d="M42 72 C26 75 13 65 18 53 C22 44 30 43 40 47 C39 29 58 22 72 31 C81 15 104 14 115 28 C129 15 149 19 155 33 C172 26 189 33 188 49"
+                    className="fill-none stroke-dark-blood"
+                    strokeWidth="1.25"
+                  />
                 </svg>
-                <span className="absolute inset-0 flex items-center justify-center pb-1.5 font-inter text-[15px] font-bold text-crimson-abyss sm:text-base">
+                <span className="absolute inset-x-0 top-0 flex h-[96%] items-center justify-center font-cinzel text-xs tracking-wide text-ghost sm:text-sm">
                   Need help?
                 </span>
               </button>
@@ -91,7 +95,7 @@ export default function SupportChat() {
                 type="button"
                 onClick={dismissCloud}
                 aria-label="Hide this message"
-                className="pointer-events-auto absolute -left-2 -top-2 flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-ash text-mist transition-opacity hover:text-ghost focus-visible:opacity-100 can-hover:opacity-0 can-hover:group-hover:opacity-100 can-hover:focus-visible:opacity-100"
+                className="pointer-events-auto absolute -left-2 -top-1 flex h-7 w-7 items-center justify-center rounded-full border border-white/20 bg-ash text-mist transition-opacity hover:text-ghost focus-visible:opacity-100 can-hover:opacity-0 can-hover:group-hover:opacity-100 can-hover:focus-visible:opacity-100"
               >
                 <X className="h-3.5 w-3.5" />
               </button>
@@ -104,7 +108,7 @@ export default function SupportChat() {
             onClick={openChat}
             aria-label="Open support chat"
             aria-haspopup="dialog"
-            className="mascot-trigger pointer-events-auto w-[92px] rounded-full outline-none transition-transform duration-300 ease-gothic hover:scale-105 focus-visible:ring-2 focus-visible:ring-ember active:scale-95 sm:w-[136px]"
+            className="mascot-trigger pointer-events-auto w-[56px] rounded-xl outline-none transition-transform duration-300 ease-gothic hover:scale-105 focus-visible:ring-2 focus-visible:ring-ember active:scale-95 sm:w-[72px]"
           >
             <Mascot className="block h-auto w-full" />
           </button>
