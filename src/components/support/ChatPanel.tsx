@@ -101,13 +101,11 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
       onKeyDown={(e) => {
         if (e.key === 'Escape') onClose();
       }}
-      className="support-panel fixed inset-x-3 bottom-3 z-40 outline-none sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[380px]"
+      className="fixed origin-bottom-right animate-in fade-in zoom-in-95 duration-300 motion-reduce:animate-none inset-x-3 bottom-3 z-40 outline-none sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[380px]"
     >
       {/* The mascot peeks over the top edge; the clip stops it showing through below. */}
       <div className="pointer-events-none absolute -top-[62px] left-4 h-[64px] w-[92px] overflow-hidden" aria-hidden="true">
-        <div className="support-peek">
-          <Mascot crop="head" mood={waiting ? 'thinking' : 'idle'} className="block h-auto w-full" />
-        </div>
+        <Mascot className="block h-auto w-full" />
       </div>
 
       <div className="relative flex h-[min(560px,calc(100dvh-170px))] flex-col overflow-hidden rounded-2xl border border-blood/30 bg-crypt shadow-[0_20px_60px_rgba(0,0,0,0.8)]">

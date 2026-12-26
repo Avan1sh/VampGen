@@ -65,9 +65,9 @@ export default function SupportChat() {
 
       {!open && (
         // Clicks pass through the empty space around the mascot and cloud.
-        <div className="support-launcher pointer-events-none fixed bottom-3 right-3 z-40 flex flex-col items-end sm:bottom-5 sm:right-6">
+        <div className="pointer-events-none fixed bottom-3 right-3 z-40 flex flex-col items-end sm:bottom-5 sm:right-6">
           {cloudVisible && (
-            <div className="support-cloud group relative mr-0 sm:mr-2">
+            <div className="group relative mr-0 sm:mr-2">
               <button
                 type="button"
                 onClick={openChat}
@@ -108,7 +108,7 @@ export default function SupportChat() {
             onClick={openChat}
             aria-label="Open support chat"
             aria-haspopup="dialog"
-            className="mascot-trigger pointer-events-auto w-[44px] rounded-xl outline-none transition-transform duration-300 ease-gothic hover:scale-105 focus-visible:ring-2 focus-visible:ring-ember active:scale-95 sm:w-[54px]"
+            className="pointer-events-auto w-[44px] rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-ember sm:w-[54px]"
           >
             <Mascot className="block h-auto w-full" />
           </button>
