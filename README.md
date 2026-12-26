@@ -10,7 +10,7 @@ reviews, and a cross-device cart — built as a study in production-grade web en
 <br/>
 
 [![CI](https://github.com/Avan1sh/VampGen/actions/workflows/ci.yml/badge.svg)](https://github.com/Avan1sh/VampGen/actions/workflows/ci.yml)
-![Tests](https://img.shields.io/badge/tests-102_passing-16A34A?style=flat-square)
+![Tests](https://img.shields.io/badge/tests-112_passing-16A34A?style=flat-square)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-5-000000?style=flat-square&logo=express&logoColor=white)
@@ -241,11 +241,11 @@ snapshot product name, price and address at purchase time, so later catalogue ed
 
 ## Testing & CI
 
-**102 tests** across 14 files — [`ci.yml`](.github/workflows/ci.yml) runs two parallel jobs on every push and PR.
+**112 tests** across 15 files — [`ci.yml`](.github/workflows/ci.yml) runs two parallel jobs on every push and PR.
 
 | Job | Steps |
 |---|---|
-| **Web** | lint → 33 tests → production build |
+| **Web** | lint → 43 tests → production build |
 | **API** | prisma generate → typecheck → 69 tests |
 
 Tests target behaviour that would actually break: free-shipping boundaries, cent-accurate totals, cart merge
@@ -285,6 +285,7 @@ Create `.env` in the project root:
 ```ini
 VITE_API_URL="http://localhost:4000"
 VITE_GOOGLE_CLIENT_ID=""       # optional
+VITE_SUPPORT_API_URL=""        # optional — the support chat only answers FAQs if unset
 ```
 
 Set up the database and start both servers:
@@ -323,7 +324,7 @@ npm run dev                      # web  → http://localhost:3000
 | API | **Render** | Blueprint with health check and auto-migrate — [`render.yaml`](render.yaml) |
 | Database | **Neon** | Serverless PostgreSQL |
 
-Both `VITE_*` variables are inlined at **build** time, so changing them requires a redeploy, not just a restart.
+All `VITE_*` variables are inlined at **build** time, so changing them requires a redeploy, not just a restart.
 
 ---
 

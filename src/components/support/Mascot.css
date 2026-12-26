@@ -1,0 +1,164 @@
+/* Animations for <Mascot />. Transform origins are in the SVG's own units,
+   hence `transform-box: view-box`. Only transform and opacity are animated. */
+.mascot * {
+  transform-box: view-box;
+}
+
+.mascot-body {
+  transform-origin: 130px 292px;
+  animation: mascot-breathe 3.6s ease-in-out infinite;
+}
+
+.mascot-head {
+  transform-origin: 130px 196px;
+  animation: mascot-tilt 7s ease-in-out infinite;
+}
+
+.mascot-tuft {
+  transform-origin: 146px 32px;
+  animation: mascot-tuft 3.6s ease-in-out infinite;
+}
+
+.mascot-lids {
+  opacity: 0;
+  animation: mascot-blink 4.6s linear infinite;
+}
+
+.mascot-eyes {
+  transform: translate(var(--look-x, 0), var(--look-y, 0));
+  transition: transform 0.18s ease-out;
+}
+
+.mascot-wave {
+  transform-origin: 176px 212px;
+  animation: mascot-wave 6s ease-in-out infinite;
+}
+
+.mascot-candy-arm {
+  transform-origin: 84px 214px;
+  animation: mascot-candy 3.6s ease-in-out infinite;
+}
+
+.mascot-spark {
+  opacity: 0;
+}
+
+/* Hovering or focusing the launcher gets an excited wave and sparking bolts. */
+.mascot-trigger:hover .mascot-wave,
+.mascot-trigger:focus-visible .mascot-wave {
+  animation: mascot-wave-fast 0.7s ease-in-out infinite;
+}
+
+.mascot-trigger:hover .mascot-spark,
+.mascot-trigger:focus-visible .mascot-spark {
+  animation: mascot-spark 0.5s steps(2, jump-none) infinite;
+}
+
+/* Waiting for a reply: looks up, sways, and the bolts crackle. */
+.mascot[data-mood='thinking'] .mascot-eyes {
+  transform: translate(3px, -6px);
+}
+
+.mascot[data-mood='thinking'] .mascot-head {
+  animation-duration: 2.4s;
+}
+
+.mascot[data-mood='thinking'] .mascot-spark {
+  animation: mascot-spark 0.6s steps(2, jump-none) infinite;
+}
+
+.support-cloud {
+  transform-origin: 85% 100%;
+  animation:
+    support-cloud-in 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) backwards,
+    support-cloud-float 4s ease-in-out 0.6s infinite;
+}
+
+.support-launcher {
+  animation: support-rise 0.7s cubic-bezier(0.34, 1.4, 0.64, 1) backwards;
+}
+
+.support-panel {
+  transform-origin: 90% 100%;
+  animation: support-panel-in 0.35s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+
+.support-peek {
+  animation: support-peek 0.6s cubic-bezier(0.34, 1.4, 0.64, 1) 0.15s backwards;
+}
+
+@keyframes mascot-breathe {
+  0%, 100% { transform: scale(1, 1); }
+  50% { transform: scale(0.988, 1.022); }
+}
+
+@keyframes mascot-tilt {
+  0%, 30%, 100% { transform: rotate(0deg); }
+  42%, 58% { transform: rotate(-4deg); }
+  72%, 88% { transform: rotate(3deg); }
+}
+
+@keyframes mascot-tuft {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(7deg); }
+}
+
+@keyframes mascot-blink {
+  0%, 93%, 100% { opacity: 0; }
+  94.5%, 97.5% { opacity: 1; }
+}
+
+@keyframes mascot-wave {
+  0%, 48%, 100% { transform: rotate(16deg); }
+  56%, 72%, 88% { transform: rotate(-8deg); }
+  64%, 80% { transform: rotate(18deg); }
+}
+
+@keyframes mascot-wave-fast {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(18deg); }
+}
+
+@keyframes mascot-candy {
+  0%, 100% { transform: rotate(-3deg); }
+  50% { transform: rotate(5deg); }
+}
+
+@keyframes mascot-spark {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes support-cloud-in {
+  from { opacity: 0; transform: scale(0.3); }
+}
+
+@keyframes support-cloud-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes support-rise {
+  from { opacity: 0; transform: translateY(60px); }
+}
+
+@keyframes support-panel-in {
+  from { opacity: 0; transform: translateY(16px) scale(0.94); }
+}
+
+@keyframes support-peek {
+  from { transform: translateY(70%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mascot *,
+  .mascot-trigger:hover .mascot *,
+  .mascot-trigger:focus-visible .mascot *,
+  .support-cloud,
+  .support-launcher,
+  .support-panel,
+  .support-peek {
+    animation: none !important;
+    transition: none !important;
+  }
+}

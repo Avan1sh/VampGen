@@ -8,6 +8,7 @@ import FilmGrainOverlay from '@/components/FilmGrainOverlay';
 import ScrollProgress from '@/components/ScrollProgress';
 import { Rain } from '@/components/ui/rain';
 import Footer from '@/components/Footer';
+import SupportChat from '@/components/support/SupportChat';
 // The landing route stays eager so the first paint never shows a fallback.
 import HomePage from '@/pages/HomePage';
 
@@ -80,6 +81,7 @@ export default function App() {
       </Suspense>
 
       <Footer />
+      <SupportChat />
       <Toaster position="bottom-right" />
     </div>
   );
