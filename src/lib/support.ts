@@ -14,7 +14,7 @@ export interface ChatReply {
 }
 
 export interface TicketReceipt {
-  ticket_id: string;
+  ticket_id: number;
   email_queued: boolean;
 }
 

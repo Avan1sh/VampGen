@@ -124,9 +124,9 @@ describe('with a support service', () => {
     expect(await screen.findByLabelText('Message')).toHaveValue('My parcel is lost');
     expect(screen.getByLabelText('Email')).toHaveValue('mina@example.com');
 
-    respond({ ticket_id: 'T-42', email_queued: false });
+    respond({ ticket_id: 42, email_queued: false });
     await userEvent.click(screen.getByRole('button', { name: 'Send' }));
-    expect(await screen.findByText(/Your reference is T-42/)).not.toHaveTextContent('confirmation');
+    expect(await screen.findByText(/Your reference is 42/)).not.toHaveTextContent('confirmation');
     expect(sentBody(1)).toEqual({ text: 'My parcel is lost', email: 'mina@example.com' });
   });
 
@@ -135,7 +135,7 @@ describe('with a support service', () => {
     await openChat();
     await userEvent.click(screen.getByRole('button', { name: 'Talk to a person' }));
     await userEvent.type(screen.getByLabelText('Message'), 'Wrong size arrived');
-    respond({ ticket_id: 'T-43', email_queued: true });
+    respond({ ticket_id: 43, email_queued: true });
     await userEvent.click(screen.getByRole('button', { name: 'Send' }));
     expect(await screen.findByText(/confirmation is on its way to mina@example.com/)).toBeInTheDocument();
   });
