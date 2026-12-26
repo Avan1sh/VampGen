@@ -32,7 +32,7 @@ export default function ContactDialog({
         <DialogHeader>
           <DialogTitle className="font-cinzel text-2xl text-ghost">Contact</DialogTitle>
           <DialogDescription className="font-inter text-sm text-mist">
-            Reach a real person — no ticket queues, no chatbots.
+            Prefer email? Write to a real person here.
           </DialogDescription>
         </DialogHeader>
 
