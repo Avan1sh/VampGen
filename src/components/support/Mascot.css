@@ -4,20 +4,20 @@
   transform-box: view-box;
 }
 
-/* Breathing: the body rises a little, and the head rides on it. */
+/* Breathing, with a slight sway from the boots up. */
 .mascot-body {
-  transform-origin: 150px 430px;
+  transform-origin: 535px 940px;
   animation: mascot-breathe 4.2s ease-in-out infinite;
 }
 
 .mascot-head {
-  transform-origin: 150px 226px;
+  transform-origin: 530px 500px;
   animation: mascot-tilt 8.4s ease-in-out infinite;
 }
 
-.mascot-cape {
-  transform-origin: 150px 250px;
-  animation: mascot-cape 4.2s ease-in-out infinite;
+.mascot-look {
+  transform: translate(var(--look-x, 0), var(--look-y, 0));
+  transition: transform 0.25s ease-out;
 }
 
 .mascot-lids {
@@ -25,43 +25,15 @@
   animation: mascot-blink 4.6s linear infinite;
 }
 
-.mascot-eyes {
-  transform: translate(var(--look-x, 0), var(--look-y, 0));
-  transition: transform 0.18s ease-out;
-}
-
-.mascot-brows {
-  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.mascot-ruby {
-  transform-origin: 150px 254px;
-}
-
-/* Hovering or focusing the launcher: the brows lift, the cape swirls, and the
-   ruby pulses. */
-.mascot-trigger:hover .mascot-brows,
-.mascot-trigger:focus-visible .mascot-brows {
-  transform: translateY(-9px);
-}
-
-.mascot-trigger:hover .mascot-cape,
-.mascot-trigger:focus-visible .mascot-cape {
+/* Hovering or focusing the launcher: an impatient shake of the head. */
+.mascot-trigger:hover .mascot-head,
+.mascot-trigger:focus-visible .mascot-head {
   animation-duration: 1.4s;
 }
 
-.mascot-trigger:hover .mascot-ruby,
-.mascot-trigger:focus-visible .mascot-ruby {
-  animation: mascot-ruby 0.9s ease-in-out infinite;
-}
-
-/* Waiting for a reply: looks up, brows raised, and sways. */
-.mascot[data-mood='thinking'] .mascot-eyes {
-  transform: translate(3px, -5px);
-}
-
-.mascot[data-mood='thinking'] .mascot-brows {
-  transform: translateY(-7px);
+/* Waiting for a reply: looks up and sways. */
+.mascot[data-mood='thinking'] .mascot-look {
+  transform: translate(6px, -14px);
 }
 
 .mascot[data-mood='thinking'] .mascot-head {
@@ -89,30 +61,20 @@
 }
 
 @keyframes mascot-breathe {
-  0%, 100% { transform: scaleY(1); }
-  50% { transform: scaleY(1.012); }
+  0%, 100% { transform: skewX(-0.8deg) scale(1, 1); }
+  50% { transform: skewX(0.8deg) scale(1.015, 1.01); }
 }
 
 @keyframes mascot-tilt {
-  0%, 100% { transform: translateY(0) rotate(0deg); }
-  25% { transform: translateY(-2px) rotate(-3.5deg); }
-  50% { transform: translateY(0) rotate(0deg); }
-  75% { transform: translateY(-2px) rotate(3deg); }
-}
-
-@keyframes mascot-cape {
-  0%, 100% { transform: skewX(-1.5deg) scaleX(0.98); }
-  50% { transform: skewX(1.5deg) scaleX(1.04); }
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: translateY(-6px) rotate(-5deg); }
+  50% { transform: rotate(0deg); }
+  75% { transform: translateY(-6px) rotate(4deg); }
 }
 
 @keyframes mascot-blink {
   0%, 93%, 100% { opacity: 0; }
   94.5%, 97.5% { opacity: 1; }
-}
-
-@keyframes mascot-ruby {
-  0%, 100% { transform: scale(1); }
-  50% { transform: scale(1.2); }
 }
 
 @keyframes support-cloud-in {

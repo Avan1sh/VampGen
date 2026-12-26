@@ -71,7 +71,7 @@ export default function SupportChat() {
               <button
                 type="button"
                 onClick={openChat}
-                className="pointer-events-auto relative block h-[64px] w-[132px] outline-none sm:h-[73px] sm:w-[150px]"
+                className="pointer-events-auto relative block h-[57px] w-[117px] outline-none sm:h-[62px] sm:w-[128px]"
               >
                 {/* Billows that meet in sharp points, over a fine inner line. */}
                 <svg viewBox="0 0 230 112" className="absolute inset-0 h-full w-full" aria-hidden="true">
@@ -87,7 +87,7 @@ export default function SupportChat() {
                     strokeWidth="1.25"
                   />
                 </svg>
-                <span className="absolute inset-x-0 top-0 flex h-[96%] items-center justify-center font-cinzel text-xs tracking-wide text-ghost sm:text-sm">
+                <span className="absolute inset-x-0 top-0 flex h-[96%] items-center justify-center font-cinzel text-[11px] tracking-wide text-ghost sm:text-xs">
                   Need help?
                 </span>
               </button>
@@ -108,7 +108,7 @@ export default function SupportChat() {
             onClick={openChat}
             aria-label="Open support chat"
             aria-haspopup="dialog"
-            className="mascot-trigger pointer-events-auto w-[56px] rounded-xl outline-none transition-transform duration-300 ease-gothic hover:scale-105 focus-visible:ring-2 focus-visible:ring-ember active:scale-95 sm:w-[72px]"
+            className="mascot-trigger pointer-events-auto w-[44px] rounded-xl outline-none transition-transform duration-300 ease-gothic hover:scale-105 focus-visible:ring-2 focus-visible:ring-ember active:scale-95 sm:w-[54px]"
           >
             <Mascot className="block h-auto w-full" />
           </button>
