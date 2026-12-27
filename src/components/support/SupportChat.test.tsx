@@ -144,7 +144,7 @@ describe('with a support service', () => {
     reply('Please check the summary below.', { text: 'Order: VG-1A2B3C4D\nItem: Coat', email: null });
     await say('VG-1A2B3C4D');
     const recap = await screen.findByRole('form');
-    expect(recap).toHaveTextContent('Does this look right?');
+    expect(recap).toHaveTextContent('Not sent yet. Does this look right?');
     expect(recap).toHaveTextContent('Order: VG-1A2B3C4D');
     expect(screen.queryByLabelText('Message')).not.toBeInTheDocument();
     expect(screen.getByLabelText('Email for our reply')).toHaveValue('mina@example.com');

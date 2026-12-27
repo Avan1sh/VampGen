@@ -83,7 +83,7 @@ export default function TicketForm({
   return (
     <form onSubmit={submit} aria-label="Contact our team" className="space-y-3 rounded-xl border border-blood/30 bg-ash p-3.5">
       <p className="font-inter text-sm font-semibold text-ghost">
-        {recap ? 'Does this look right?' : 'Send this to our team'}
+        {recap ? 'Not sent yet. Does this look right?' : 'Send this to our team'}
       </p>
       {editing ? (
         <label className="block font-inter text-xs text-mist">
