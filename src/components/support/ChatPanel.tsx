@@ -10,6 +10,7 @@ import {
   type ChatMessage,
 } from '@/lib/support';
 import Mascot from './Mascot';
+import OrderPicker from './OrderPicker';
 import TicketForm from './TicketForm';
 
 /** Offered as one-tap questions; answered from the FAQ without calling the service. */
@@ -48,6 +49,8 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
   const [waiting, setWaiting] = useState(false);
   const [notice, setNotice] = useState('');
   const [slow, setSlow] = useState(false);
+  /** The assistant's last reply asked which order it is about. */
+  const [askingForOrder, setAskingForOrder] = useState(false);
   /** The open ticket form. A recap is one that the assistant wrote. */
   const [form, setForm] = useState<{ text: string; recap: boolean } | null>(null);
   const [email, setEmail] = useState<string>();
@@ -57,11 +60,14 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (!open) return;
+  const focusChat = () => {
     // On touch screens, focusing the box would throw the keyboard over the chat.
     const touch = window.matchMedia('(pointer: coarse)').matches;
     ((!touch && inputRef.current) || panelRef.current)?.focus({ preventScroll: true });
+  };
+
+  useEffect(() => {
+    if (open) focusChat();
   }, [open]);
 
   useEffect(() => {
@@ -89,17 +95,18 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
     setMessages((m) => [...m, { role: 'user', content: faq.q }, { role: 'assistant', content: faq.a }]);
   };
 
-  const send = async () => {
-    const content = draft.trim();
+  const send = async (text: string) => {
+    const content = text.trim();
     if (!content || waiting) return;
     const next: ChatMessage[] = [...messages, { role: 'user', content }];
     setMessages(next);
-    setDraft('');
     setNotice('');
+    setAskingForOrder(false);
     setWaiting(true);
     try {
-      const { reply, ticket } = await support.chat(next);
+      const { reply, ticket, asking_for } = await support.chat(next);
       setMessages((m) => [...m, { role: 'assistant', content: reply }]);
+      setAskingForOrder(asking_for === 'order_number');
       if (ticket) {
         setForm({ text: ticket.text, recap: true });
         const mentioned = ticket.email;
@@ -119,6 +126,12 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
     } finally {
       setWaiting(false);
     }
+  };
+
+  const sendDraft = () => {
+    if (waiting) return;
+    void send(draft);
+    setDraft('');
   };
 
   return (
@@ -198,6 +211,15 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
             </div>
           )}
 
+          {askingForOrder && !form && (
+            <OrderPicker
+              onPick={(order) => {
+                void send(order);
+                focusChat(); // the button they pressed is gone
+              }}
+            />
+          )}
+
           {/* Hidden while a reply is on its way, because that may change the recap. */}
           {form && (
             <div hidden={waiting}>
@@ -225,7 +247,7 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              void send();
+              sendDraft();
             }}
             className="border-t border-white/10 p-3"
           >
@@ -238,7 +260,7 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
                 onKeyDown={(e) => {
                   if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                     e.preventDefault();
-                    void send();
+                    sendDraft();
                   }
                 }}
                 rows={1}

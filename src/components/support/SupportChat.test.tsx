@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { api, type Order } from '@/lib/api';
 import SupportChat from './SupportChat';
 
-vi.mock('@/context/AuthContext', () => ({
-  useAuth: () => ({ user: { email: 'mina@example.com' } }),
-}));
+const auth = vi.hoisted(() => ({ user: null as { email: string } | null }));
+vi.mock('@/context/AuthContext', () => ({ useAuth: () => auth }));
 
 /** Answers the chat and ticket requests, in order. */
 const fetchMock = vi.fn();
@@ -14,10 +15,14 @@ const wakeMock = vi.fn();
 const respond = (body: unknown, status = 200) =>
   fetchMock.mockResolvedValueOnce(new Response(JSON.stringify(body), { status }));
 const sentBody = (call: number) => JSON.parse(fetchMock.mock.calls[call][1].body);
-const reply = (text: string, ticket: { text: string; email: string | null } | null = null) =>
-  respond({ reply: text, needs_human: ticket !== null, asking_for: null, ticket });
+const reply = (
+  text: string,
+  ticket: { text: string; email: string | null } | null = null,
+  asking_for: string | null = null
+) => respond({ reply: text, needs_human: ticket !== null, asking_for, ticket });
 
 beforeEach(() => {
+  auth.user = { email: 'mina@example.com' };
   sessionStorage.clear();
   fetchMock.mockReset();
   wakeMock.mockReset().mockResolvedValue(new Response());
@@ -33,6 +38,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
@@ -255,5 +261,80 @@ describe('with a support service', () => {
     fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
     await say('anyone there');
     await waitFor(() => expect(screen.getByLabelText('Message')).toHaveValue('hello\n\nanyone there'));
+  });
+});
+
+describe('order picker', () => {
+  const order = (orderNumber: string, ...items: string[]) =>
+    ({
+      id: orderNumber,
+      orderNumber,
+      createdAt: '2026-12-12T10:00:00Z',
+      items: items.map((productName) => ({ productName, size: 'M' })),
+    }) as Order;
+
+  const askWhichOrder = async () => {
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <SupportChat />
+      </QueryClientProvider>
+    );
+    await openChat();
+    reply('Which order was it?', null, 'order_number');
+    await say('My coat is torn');
+    await screen.findByText('Which order was it?');
+  };
+
+  beforeEach(() => {
+    // Chrome returns a promise here, which an effect must not pass on as its cleanup.
+    Element.prototype.scrollIntoView = vi.fn(() => Promise.resolve());
+  });
+
+  it('sends the order that a signed-in customer picks, with its only item', async () => {
+    vi.spyOn(api, 'orders').mockResolvedValue([
+      order('VG-11111111', 'Midnight Velvet Coat'),
+      order('VG-22222222', 'Raven Wing Cape', 'Lace Choker'),
+      order('VG-33333333', 'Boots'),
+      order('VG-44444444', 'Ring'),
+    ]);
+    await askWhichOrder();
+    const coat = await screen.findByRole('button', { name: /VG-11111111/ });
+    expect(screen.getByRole('button', { name: /VG-22222222/ })).toHaveTextContent('Raven Wing Cape, Lace Choker');
+    expect(screen.queryByRole('button', { name: /VG-44444444/ })).not.toBeInTheDocument();
+
+    reply('Refund or replacement?', null, 'wanted');
+    await userEvent.click(coat);
+    await screen.findByText('Refund or replacement?');
+    expect(sentBody(1).messages.at(-1)).toEqual({
+      role: 'user',
+      content: 'VG-11111111 (Midnight Velvet Coat, M)',
+    });
+    expect(screen.queryByRole('group', { name: 'Your recent orders' })).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Your message')).toHaveFocus();
+  });
+
+  it('leaves the item open when the order has several', async () => {
+    vi.spyOn(api, 'orders').mockResolvedValue([order('VG-22222222', 'Raven Wing Cape', 'Lace Choker')]);
+    await askWhichOrder();
+    reply('Which item?', null, 'item');
+    await userEvent.click(await screen.findByRole('button', { name: /VG-22222222/ }));
+    await screen.findByText('Which item?');
+    expect(sentBody(1).messages.at(-1).content).toBe('VG-22222222');
+  });
+
+  it('lets guests type the number, and never asks the store for their orders', async () => {
+    auth.user = null;
+    const orders = vi.spyOn(api, 'orders');
+    await askWhichOrder();
+    expect(orders).not.toHaveBeenCalled();
+    expect(screen.queryByRole('group')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Your message')).toBeEnabled();
+  });
+
+  it('carries on without the list when the orders can’t be loaded', async () => {
+    const orders = vi.spyOn(api, 'orders').mockRejectedValue(new Error('down'));
+    await askWhichOrder();
+    await waitFor(() => expect(orders).toHaveBeenCalled());
+    expect(screen.queryByRole('group')).not.toBeInTheDocument();
   });
 });

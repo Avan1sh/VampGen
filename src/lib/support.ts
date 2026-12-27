@@ -17,6 +17,8 @@ export interface TicketDraft {
 
 export interface ChatReply {
   reply: string;
+  /** The detail that the reply asks for, such as "order_number". */
+  asking_for: string | null;
   ticket: TicketDraft | null;
 }
 
