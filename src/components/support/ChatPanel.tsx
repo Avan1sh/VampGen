@@ -21,6 +21,16 @@ const QUICK_QUESTIONS = [
 ];
 const QUICK_FAQS = FAQS.filter((f) => QUICK_QUESTIONS.includes(f.q));
 
+/** A reply this slow means that the free host is still waking the service up. */
+const SLOW_REPLY_MS = 8_000;
+
+/** The customer's own words, without the one-tap questions they already got an answer to. */
+const customerWords = (messages: ChatMessage[]) =>
+  messages
+    .filter((m) => m.role === 'user' && !FAQS.some((f) => f.q === m.content))
+    .map((m) => m.content)
+    .join('\n\n');
+
 const BUBBLE = 'max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-3.5 py-2.5 font-inter text-sm leading-relaxed';
 
 function Bubble({ role, children }: { role: ChatMessage['role']; children: React.ReactNode }) {
@@ -37,7 +47,12 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
   const [draft, setDraft] = useState('');
   const [waiting, setWaiting] = useState(false);
   const [notice, setNotice] = useState('');
-  const [showForm, setShowForm] = useState(false);
+  const [slow, setSlow] = useState(false);
+  /** The open ticket form. A recap is one that the assistant wrote. */
+  const [form, setForm] = useState<{ text: string; recap: boolean } | null>(null);
+  const [email, setEmail] = useState<string>();
+  /** What the next ticket is about: one id per ticket, and the message where it starts. */
+  const [problem, setProblem] = useState(() => ({ id: crypto.randomUUID(), start: 0 }));
   const panelRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const logRef = useRef<HTMLDivElement>(null);
@@ -49,6 +64,15 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
     ((!touch && inputRef.current) || panelRef.current)?.focus({ preventScroll: true });
   }, [open]);
 
+  useEffect(() => {
+    if (!waiting) return;
+    const timer = setTimeout(() => setSlow(true), SLOW_REPLY_MS);
+    return () => {
+      clearTimeout(timer);
+      setSlow(false);
+    };
+  }, [waiting]);
+
   // Keep the newest content in view. A finished reply is scrolled to its start,
   // so a long answer can be read from the top.
   useEffect(() => {
@@ -56,10 +80,10 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
     if (!log) return;
     const last = log.querySelector<HTMLElement>('[data-latest]');
     log.scrollTop =
-      last && !waiting && !showForm && !notice
+      last && !waiting && !form && !notice
         ? last.offsetTop - log.offsetTop - 16
         : log.scrollHeight;
-  }, [messages, waiting, notice, showForm, open]);
+  }, [messages, waiting, slow, notice, form, open]);
 
   const askFaq = (faq: (typeof FAQS)[number]) => {
     setMessages((m) => [...m, { role: 'user', content: faq.q }, { role: 'assistant', content: faq.a }]);
@@ -74,22 +98,28 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
     setNotice('');
     setWaiting(true);
     try {
-      const { reply, needs_human } = await support.chat(next);
+      const { reply, ticket } = await support.chat(next);
       setMessages((m) => [...m, { role: 'assistant', content: reply }]);
-      if (needs_human) setShowForm(true);
+      if (ticket) {
+        setForm({ text: ticket.text, recap: true });
+        const mentioned = ticket.email;
+        // An address in this message is newer than the one in the form.
+        if (mentioned) setEmail((e) => (e === undefined || content.includes(mentioned) ? mentioned : e));
+      } else {
+        // The last recap no longer matches the chat. A form they opened themselves stays.
+        setForm((f) => (f?.recap ? null : f));
+      }
     } catch (err) {
       if (err instanceof SupportError && err.status === 429) {
-        setNotice('That was a lot of messages at once. Please wait a minute and try again.');
+        setNotice('That was a lot of messages at once. Please wait a few minutes and try again.');
       } else {
         setNotice('I can’t answer right now. Leave your details and our team will take it from here.');
-        setShowForm(true);
+        setForm((f) => f ?? { text: customerWords(next.slice(problem.start)), recap: false });
       }
     } finally {
       setWaiting(false);
     }
   };
-
-  const asked = messages.filter((m) => m.role === 'user' && !FAQS.some((f) => f.q === m.content));
 
   return (
     <div
@@ -112,7 +142,7 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
         <header className="flex items-center justify-between border-b border-white/10 bg-crimson-abyss/60 px-4 py-3">
           <div>
             <h2 className="font-cinzel text-lg leading-tight text-ghost">Stitch</h2>
-            <p className="font-inter text-xs text-mist">VAMPGEN support assistant</p>
+            <p className="font-inter text-xs text-mist">VAMPGEN {live ? 'AI' : 'support'} assistant</p>
           </div>
           <button
             type="button"
@@ -145,10 +175,15 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
                 ))}
               </div>
             )}
+            {slow && (
+              <p className="font-inter text-xs leading-relaxed text-mist">
+                If I was asleep, this can take up to a minute.
+              </p>
+            )}
             {notice && <p className="font-inter text-xs leading-relaxed text-ember">{notice}</p>}
           </div>
 
-          {!waiting && !showForm && (messages.length === 0 || !live) && (
+          {!waiting && !form && (messages.length === 0 || !live) && (
             <div className="flex flex-wrap gap-2 pt-1">
               {QUICK_FAQS.filter((f) => !messages.some((m) => m.content === f.q)).map((f) => (
                 <button
@@ -163,16 +198,26 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
             </div>
           )}
 
-          {showForm && (
-            <TicketForm
-              initialText={asked.map((m) => m.content).join('\n\n')}
-              onCancel={() => setShowForm(false)}
-              onSent={(content) => {
-                setShowForm(false);
-                setNotice('');
-                setMessages((m) => [...m, { role: 'assistant', content }]);
-              }}
-            />
+          {/* Hidden while a reply is on its way, because that may change the recap. */}
+          {form && (
+            <div hidden={waiting}>
+              <TicketForm
+                key={form.text}
+                initialText={form.text}
+                recap={form.recap}
+                email={email}
+                onEmailChange={setEmail}
+                chatId={problem.id}
+                messages={messages}
+                onCancel={() => setForm(null)}
+                onSent={(content) => {
+                  setForm(null);
+                  setNotice('');
+                  setMessages((m) => [...m, { role: 'assistant', content }]);
+                  setProblem({ id: crypto.randomUUID(), start: messages.length });
+                }}
+              />
+            </div>
           )}
         </div>
 
@@ -211,10 +256,10 @@ export default function ChatPanel({ open, onClose }: { open: boolean; onClose: (
                 <SendHorizontal className="h-5 w-5" />
               </button>
             </div>
-            {!showForm && (
+            {!form && (
               <button
                 type="button"
-                onClick={() => setShowForm(true)}
+                onClick={() => setForm({ text: customerWords(messages.slice(problem.start)), recap: false })}
                 className="mt-1 py-1 font-inter text-xs text-mist underline-offset-4 transition-colors hover:text-ghost hover:underline"
               >
                 Talk to a person

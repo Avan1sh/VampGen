@@ -7,15 +7,23 @@ vi.mock('@/context/AuthContext', () => ({
   useAuth: () => ({ user: { email: 'mina@example.com' } }),
 }));
 
+/** Answers the chat and ticket requests, in order. */
 const fetchMock = vi.fn();
+/** Waking the service happens on its own, so it is counted apart. */
+const wakeMock = vi.fn();
 const respond = (body: unknown, status = 200) =>
   fetchMock.mockResolvedValueOnce(new Response(JSON.stringify(body), { status }));
 const sentBody = (call: number) => JSON.parse(fetchMock.mock.calls[call][1].body);
+const reply = (text: string, ticket: { text: string; email: string | null } | null = null) =>
+  respond({ reply: text, needs_human: ticket !== null, asking_for: null, ticket });
 
 beforeEach(() => {
   sessionStorage.clear();
   fetchMock.mockReset();
-  vi.stubGlobal('fetch', fetchMock);
+  wakeMock.mockReset().mockResolvedValue(new Response());
+  vi.stubGlobal('fetch', (url: string, init?: RequestInit) =>
+    url.endsWith('/health') ? wakeMock(url) : fetchMock(url, init)
+  );
   vi.stubGlobal('matchMedia', () => ({
     matches: false,
     addEventListener: vi.fn(),
@@ -68,17 +76,26 @@ describe('without a support service', () => {
     await userEvent.click(screen.getByRole('button', { name: 'What is your return policy?' }));
     expect(screen.getByText(/You have 30 days from delivery/)).toBeInTheDocument();
     expect(fetchMock).not.toHaveBeenCalled();
+    expect(wakeMock).not.toHaveBeenCalled();
   });
 });
 
 describe('with a support service', () => {
+  it('wakes the service when the page loads and when the chat opens', async () => {
+    wakeMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    render(<SupportChat />);
+    expect(wakeMock.mock.calls).toEqual([['https://support.test/health']]);
+    await openChat();
+    expect(wakeMock).toHaveBeenCalledTimes(2);
+  });
+
   it('sends the whole conversation and keeps it when the chat is closed', async () => {
     render(<SupportChat />);
     await openChat();
-    respond({ reply: 'Size up for coats.', needs_human: false });
+    reply('Size up for coats.');
     await say('What size coat?');
     await screen.findByText('Size up for coats.');
-    respond({ reply: 'You are welcome.', needs_human: false });
+    reply('You are welcome.');
     await say('Thanks');
     await screen.findByText('You are welcome.');
 
@@ -98,7 +115,7 @@ describe('with a support service', () => {
     render(<SupportChat />);
     await openChat();
     for (let i = 0; i < 11; i++) {
-      respond({ reply: `answer ${i}`, needs_human: false });
+      reply(`answer ${i}`);
       await say(`q${i}`);
       await screen.findByText(`answer ${i}`);
     }
@@ -110,24 +127,111 @@ describe('with a support service', () => {
   it('renders replies as text, never as HTML', async () => {
     render(<SupportChat />);
     await openChat();
-    respond({ reply: '<img src=x alt="injected">', needs_human: false });
+    reply('<img src=x alt="injected">');
     await say('hi');
     expect(await screen.findByText('<img src=x alt="injected">')).toBeInTheDocument();
     expect(screen.queryByAltText('injected')).not.toBeInTheDocument();
   });
 
-  it('offers a prefilled ticket form when a person is needed', async () => {
+  it('shows the ticket the assistant wrote, and sends it with the chat', async () => {
     render(<SupportChat />);
     await openChat();
-    respond({ reply: 'Let me get someone.', needs_human: true });
-    await say('My parcel is lost');
-    expect(await screen.findByLabelText('Message')).toHaveValue('My parcel is lost');
-    expect(screen.getByLabelText('Email')).toHaveValue('mina@example.com');
+    reply('Which order was it?');
+    await say('My coat is torn');
+    await screen.findByText('Which order was it?');
+    expect(screen.queryByRole('form')).not.toBeInTheDocument();
+
+    reply('Please check the summary below.', { text: 'Order: VG-1A2B3C4D\nItem: Coat', email: null });
+    await say('VG-1A2B3C4D');
+    const recap = await screen.findByRole('form');
+    expect(recap).toHaveTextContent('Not sent yet. Does this look right?');
+    expect(recap).toHaveTextContent('Order: VG-1A2B3C4D');
+    expect(screen.queryByLabelText('Message')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Email for our reply')).toHaveValue('mina@example.com');
 
     respond({ ticket_id: 42, email_queued: false });
     await userEvent.click(screen.getByRole('button', { name: 'Send' }));
-    expect(await screen.findByText(/Your reference is 42/)).not.toHaveTextContent('confirmation');
-    expect(sentBody(1)).toEqual({ text: 'My parcel is lost', email: 'mina@example.com' });
+    expect(await screen.findByText(/Your ticket number is #42/)).not.toHaveTextContent('confirmation');
+    expect(screen.queryByRole('form')).not.toBeInTheDocument();
+    expect(sentBody(2)).toEqual({
+      text: 'Order: VG-1A2B3C4D\nItem: Coat',
+      email: 'mina@example.com',
+      chat_id: expect.stringMatching(/^[0-9a-f-]{36}$/),
+      messages: [
+        { role: 'user', content: 'My coat is torn' },
+        { role: 'assistant', content: 'Which order was it?' },
+        { role: 'user', content: 'VG-1A2B3C4D' },
+        { role: 'assistant', content: 'Please check the summary below.' },
+      ],
+    });
+  });
+
+  it('lets the customer change the summary before sending it', async () => {
+    render(<SupportChat />);
+    await openChat();
+    reply('Please check it.', { text: 'Item: Coat', email: null });
+    await say('My coat is torn');
+    await userEvent.click(await screen.findByRole('button', { name: 'Change' }));
+    expect(screen.getByLabelText('Message')).toHaveFocus();
+    await userEvent.type(screen.getByLabelText('Message'), ', size M');
+    respond({ ticket_id: 42, email_queued: false });
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await screen.findByText(/#42/);
+    expect(sentBody(1).text).toBe('Item: Coat, size M');
+  });
+
+  it('keeps the summary in step with the chat', async () => {
+    render(<SupportChat />);
+    await openChat();
+    reply('Please check it.', { text: 'Size: M', email: 'lucy@example.com' });
+    await say('Torn coat, size M, lucy@example.com');
+    const emailBox = () => screen.getByLabelText('Email for our reply');
+    await waitFor(() => expect(emailBox()).toHaveValue('lucy@example.com'));
+    await userEvent.clear(emailBox());
+    await userEvent.type(emailBox(), 'lucy@work.example');
+
+    // A corrected detail updates the summary, and keeps the address typed into the form.
+    reply('Updated.', { text: 'Size: L', email: 'lucy@example.com' });
+    await say('Sorry, size L');
+    expect(await screen.findByText('Size: L')).toBeInTheDocument();
+    expect(screen.queryByText('Size: M')).not.toBeInTheDocument();
+    expect(emailBox()).toHaveValue('lucy@work.example');
+
+    // An address given in the chat afterwards is the newer one.
+    reply('Updated.', { text: 'Size: L', email: 'lucy@home.example' });
+    await say('Write to lucy@home.example');
+    await waitFor(() => expect(emailBox()).toHaveValue('lucy@home.example'));
+
+    // Without a ticket in the reply, the summary is out of date.
+    reply('Which order was it?');
+    await say('It is about another order');
+    await screen.findByText('Which order was it?');
+    expect(screen.queryByRole('form')).not.toBeInTheDocument();
+  });
+
+  it('retries with the same chat id, and starts a new one after the ticket', async () => {
+    render(<SupportChat />);
+    await openChat();
+    reply('Please check it.', { text: 'Item: Coat', email: null });
+    await say('My coat is torn');
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+    await userEvent.click(await screen.findByRole('button', { name: 'Send' }));
+    await screen.findByText(/didn’t send/);
+    respond({ ticket_id: 42, email_queued: false });
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await screen.findByText(/#42/);
+
+    // The next problem doesn't start with the words of the last one.
+    await userEvent.click(screen.getByRole('button', { name: 'Talk to a person' }));
+    expect(screen.getByLabelText('Message')).toHaveValue('');
+    await userEvent.type(screen.getByLabelText('Message'), 'Gift card question');
+    respond({ ticket_id: 43, email_queued: false });
+    await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+    await screen.findByText(/#43/);
+
+    const [first, retry, second] = [1, 2, 3].map((call) => sentBody(call).chat_id);
+    expect(retry).toBe(first);
+    expect(second).not.toBe(first);
   });
 
   it('mentions a confirmation email only when one was queued', async () => {
@@ -145,8 +249,8 @@ describe('with a support service', () => {
     await openChat();
     respond({ detail: 'slow down' }, 429);
     await say('hello');
-    expect(await screen.findByText(/wait a minute/)).toBeInTheDocument();
-    expect(screen.queryByLabelText('Email')).not.toBeInTheDocument();
+    expect(await screen.findByText(/wait a few minutes/)).toBeInTheDocument();
+    expect(screen.queryByRole('form')).not.toBeInTheDocument();
 
     fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
     await say('anyone there');
