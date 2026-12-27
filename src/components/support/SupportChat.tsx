@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
+import { support } from '@/lib/support';
 import Mascot from './Mascot';
 import ChatPanel from './ChatPanel';
 
@@ -35,7 +36,11 @@ export default function SupportChat() {
     }
   }, []);
 
+  // Waking takes about a minute, so start when the visitor arrives.
+  useEffect(() => support.wake(), []);
+
   const openChat = () => {
+    support.wake(); // it may have gone back to sleep since the page loaded
     setEverOpened(true);
     setOpen(true);
   };
